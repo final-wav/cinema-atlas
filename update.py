@@ -180,10 +180,11 @@ def load():
         if lat is not None: r["lat"]=lat; r["lng"]=lng; r["exact"]=True
         rows.append(r)
     imax_extra("germany","Frankfurt am Main","CineStar Metropolis & IMAX","1.90:1","IMAX CoLa",21.34,11.3,lat=50.1205,lng=8.6790)
-    imax_extra("germany","Dortmund","CineStar Dortmund & IMAX","1.90:1","IMAX CoLa",20.04,10.15,note="am Hauptbahnhof, Steinstraße 44",lat=51.5179,lng=7.4573)
+    imax_extra("germany","Dortmund","CineStar Dortmund & IMAX","1.90:1","IMAX CoLa",20.04,10.15,note="am Hauptbahnhof, Steinstraße 44",lat=51.51929,lng=7.46081)
     imax_extra("germany","Leipzig","CineStar & IMAX","1.90:1","IMAX CoLa",20.0,10.19,lat=51.3372,lng=12.3748)
     imax_extra("germany","Oberhausen","CineStar Filmpalast im CentrO & IMAX","1.90:1","IMAX CoLa",17.7,9.3,">164 m²",lat=51.4926,lng=6.8806)
-    imax_extra("germany","Dresden","Kristallpalast & IMAX","1.90:1","IMAX CoLa",None,None,"Neueröffnung Juli 2026",lat=51.0505,lng=13.7380)
+    imax_extra("germany","Dresden","Cineplex Kristallpalast & IMAX","1.90:1","IMAX CoLa",18.0,10.0,"Eröffnet Juli 2026 · Cineplex · 4K-Laser · ca. 18 × 10 m (~190 m²)",lat=51.0505,lng=13.7380)
+    imax_extra("germany","Berlin","CineStar Berlin-Tegel (Hallen am Borsigturm) & IMAX","1.90:1","IMAX CoLa",18.5,10.1,"Eröffnet 15.12.2026 · Saal 1 · 4K-Laser · 12.1-Sound · Recliner & Private Suites",lat=52.58442,lng=13.28587)
     imax_extra("germany","Bochum","UCI Ruhr Park & IMAX","1.90:1","IMAX CoLa",18.0,9.5,"ca. 170 m² · Ruhr Park",lat=51.4817,lng=7.2960)
     imax_extra("germany","Düsseldorf","UCI Kinowelt & IMAX","1.90:1","IMAX CoLa",None,None,
       "ehemaliger iSense-Saal, jetzt IMAX with Laser · Hammer Straße 29-31 (Medienhafen) · Leinwandmaß nicht verifiziert",
@@ -651,8 +652,15 @@ def apply_corrections(venues):
     return out
 
 # ---------------------------------------------------------------- 4) Schreiben
+def normalize_url(u):
+    u = (u or "").strip()
+    if re.match(r"^www\.", u, re.I): return "https://" + u
+    return u if re.match(r"^https?://", u, re.I) else ""
+
 def write(rows):
-    for r in rows: r.pop("slug",None)
+    for r in rows:
+        r.pop("slug",None)
+        if r.get("url"): r["url"] = normalize_url(r["url"])
     from collections import Counter
     log("• Formate:",dict(Counter(r["cat"] for r in rows)))
     gen=time.strftime("%Y-%m-%d %H:%M")
@@ -707,4 +715,4 @@ if __name__=="__main__":
     for v in multi[:8]:
         log("   -",v["n"],"|",v["ci"],"|",", ".join(sorted({f['cat'] for f in v['formats']})))
     write(venues)
-    log("Fertig. Webseite (imax-saele.html) neu laden.")
+    log("Fertig. Webseite (index.html) neu laden.")

@@ -22,12 +22,50 @@ const PATCH_FIELDS = ["n", "ci", "co", "st", "url", "note", "lat", "lng"];
 const FIELD_LABEL = { n: "Name", ci: "Stadt", co: "Land", st: "Bundesland/Region",
   url: "Website", note: "Hinweis", lat: "Breite (lat)", lng: "Länge (lng)" };
 
+function sanitizeUrl(raw) {
+  const s = clean(raw, 500);
+  if (!s) return "";
+  if (/^www\./i.test(s)) return "https://" + s;
+  if (/^https?:\/\//i.test(s)) return s;
+  return null;
+}
+
+function sanitizePatch(patch) {
+  const filtered = {};
+  for (const k of PATCH_FIELDS) {
+    const v = patch[k];
+    if (v === undefined || v === "") continue;
+    if (k === "url") {
+      const u = sanitizeUrl(v);
+      if (u === null) continue;
+      filtered[k] = u;
+    } else if (k === "lat" || k === "lng") {
+      const n = Number(v);
+      if (!Number.isFinite(n)) continue;
+      if (k === "lat" && (n < -90 || n > 90)) continue;
+      if (k === "lng" && (n < -180 || n > 180)) continue;
+      filtered[k] = n;
+    } else {
+      filtered[k] = clean(v, k === "note" ? 1000 : 250);
+    }
+  }
+  return filtered;
+}
+
+const ALLOWED_ORIGINS = new Set([
+  "https://final-wav.github.io",
+  "http://localhost:8765",
+  "http://127.0.0.1:8765",
+]);
+
 function corsHeaders(origin) {
+  const allow = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://final-wav.github.io";
   return {
-    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
     "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
   };
 }
 function json(obj, status, origin) {
@@ -87,8 +125,8 @@ function extractPatchBlock(issueBody) {
 
 async function applyCorrection(env, id, patch) {
   const repo = env.GH_REPO;
-  const filtered = {};
-  for (const k of PATCH_FIELDS) if (patch[k] !== undefined && patch[k] !== "") filtered[k] = patch[k];
+  const filtered = sanitizePatch(patch || {});
+  if (!Object.keys(filtered).length) throw new Error("keine gültigen Felder im Patch");
 
   const getRes = await gh(env, `/repos/${repo}/contents/corrections.json`);
   let sha, current = {};

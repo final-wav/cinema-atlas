@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Cinema Atlas — Design Tokens
+   Inspired by real cinema & map tools: MUBI, Criterion Collection, Apple Maps.
+   Strict tonal restraint: neutral monochrome chrome, zero neon rainbows.
+   ========================================================================== */
+
+:root {
+  /* Typography — clean neo-grotesk UI + crisp tabular numerals */
+  --font-display: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Geometry — sharp architectural micro-radii (MUBI / Letterboxd restraint) */
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-pill: 3px;
+
+  /* Layout dimensions */
+  --rail-w: 52px;
+  --panel-w: 380px;
+  --inspector-w: 440px;
+  --topbar-h: 52px;
+
+  /* Transitions */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 130ms;
+  --t-med: 200ms;
+
+  /* Z-layers */
+  --z-map: 1;
+  --z-map-ui: 20;
+  --z-panel: 40;
+  --z-rail: 50;
+  --z-dock: 70;
+  --z-inspector: 120;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-lightbox: 400;
+  --z-palette: 500;
+  --z-toast: 600;
+}
+
+/* ---- Dark Mode (Default): "Darkroom" (MUBI / Letterboxd neutrality) ---- */
+:root,
+html[data-theme="dark"] {
+  --bg: #0c0c0e;
+  --surface-1: #131316;
+  --surface-2: #19191d;
+  --surface-3: #222227;
+  --surface-hover: #25252b;
+  --surface-glass: rgba(19, 19, 22, 0.9);
+
+  --border: #26262c;
+  --border-strong: #383842;
+
+  --text: #f3f3f5;
+  --text-2: #a0a0ab;
+  --text-3: #6c6c77;
+
+  /* Single restrained accent: high-contrast monochrome white + subtle film blue for selection */
+  --accent: #ffffff;
+  --accent-hover: #e4e4e7;
+  --accent-ink: #0c0c0e;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --highlight: #2f6bff;
+
+  /* Monochrome marker hierarchy (Apple Maps restraint — zero confetti!) */
+  --f-imax-lg: #f4f4f5;    /* IMAX 1.43 / 70mm: bright projector white */
+  --f-imax-std: #a1a1aa;   /* IMAX 1.90 / Dome: clear silver */
+  --f-premium: #6e6e78;    /* Dolby Cinema, ScreenX, 4DX, Atmos: steel */
+  --f-cinema: #42424a;     /* Standard cinema: quiet graphite */
+
+  /* Format CSS helpers — each cinema format gets its own restrained semantic color */
+  --c-film143: #ef4444;       /* IMAX 70 mm Film — Cinema Vermilion */
+  --c-laser143: #e5a93c;      /* IMAX 1.43 Laser — Tungsten Gold */
+  --c-dome: #34d399;          /* IMAX Dome — Emerald */
+  --c-gtxt190: #60a5fa;       /* IMAX 1.90 GT/XT — Steel Blue */
+  --c-cola190: #3b82f6;       /* IMAX 1.90 CoLa — Cobalt */
+  --c-xenon190: #94a3b8;      /* IMAX 1.90 Xenon — Slate Blue */
+  --c-other190: #7c8b9e;
+  --c-other: #7c8b9e;
+
+  --c-classic70: #fb923c;     /* Classic 70 mm (5-perf) — Burnt Copper */
+  --c-dolby_cinema: #818cf8;  /* Dolby Cinema — Royal Indigo */
+  --c-screenx: #2dd4bf;       /* ScreenX 270° — Deep Teal */
+  --c-fourdx: #f472b6;        /* 4DX — Berry */
+  --c-isense: #d97706;        /* iSense — Bronze */
+  --c-atmos: #c4b956;         /* Dolby Atmos — Brass */
+  --c-dbox: #5eead4;          /* D-BOX — Pine Mint */
+  --c-cinema: #52525b;        /* Standard cinema — Quiet Graphite */
+
+  /* Compare slots: crisp white vs film red */
+  --cmp-a: #f4f4f5;
+  --cmp-b: #ef4444;
+
+  --danger: #e5484d;
+  --success: #30a46c;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.7);
+
+  /* Quiet desaturated dark map canvas */
+  --tile-filter: grayscale(1) invert(1) contrast(0.92) brightness(0.72);
+}
+
+/* ---- Light Mode: "Archival / Apple Maps" ---- */
+html[data-theme="light"] {
+  --bg: #f4f4f6;
+  --surface-1: #ffffff;
+  --surface-2: #f7f7f9;
+  --surface-3: #ededf1;
+  --surface-hover: #e8e8ed;
+  --surface-glass: rgba(255, 255, 255, 0.94);
+
+  --border: #e1e1e6;
+  --border-strong: #c8c8d0;
+
+  --text: #111113;
+  --text-2: #52525b;
+  --text-3: #83838e;
+
+  /* Single restrained accent: MUBI Cobalt + crisp ink */
+  --accent: #001489;
+  --accent-hover: #00106e;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(0, 20, 137, 0.07);
+  --highlight: #001489;
+
+  /* Monochrome marker hierarchy */
+  --f-imax-lg: #111113;
+  --f-imax-std: #52525b;
+  --f-premium: #8e8e98;
+  --f-cinema: #c2c2ca;
+
+  /* Format colors tuned for crisp contrast on white/light surfaces */
+  --c-film143: #dc2626;
+  --c-laser143: #b45309;
+  --c-dome: #047857;
+  --c-gtxt190: #1d4ed8;
+  --c-cola190: #2563eb;
+  --c-xenon190: #475569;
+  --c-other190: #64748b;
+  --c-other: #64748b;
+
+  --c-classic70: #c2410c;
+  --c-dolby_cinema: #3730a3;
+  --c-screenx: #0f766e;
+  --c-fourdx: #be185d;
+  --c-isense: #92400e;
+  --c-atmos: #6b7020;
+  --c-dbox: #115e59;
+  --c-cinema: #9ca3af;
+
+  --cmp-a: #111113;
+  --cmp-b: #dc2626;
+
+  --danger: #cd2b31;
+  --success: #18794e;
+
+  --shadow-sm: 0 2px 8px rgba(17, 17, 19, 0.07);
+  --shadow-lg: 0 16px 40px rgba(17, 17, 19, 0.14);
+
+  /* Quiet Apple Maps-style neutral canvas */
+  --tile-filter: grayscale(0.88) contrast(0.95) brightness(1.03);
+}
+
+/* Map legend dots mapped to real format colors */
+:root {
+  --f-imax-lg: var(--c-film143);
+  --f-imax-std: var(--c-gtxt190);
+  --f-premium: var(--c-dolby_cinema);
+  --f-cinema: var(--c-cinema);
+}

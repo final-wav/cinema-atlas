@@ -10,16 +10,16 @@ bearbeitbare Einträge, eigene Fotos, Event-/Vermietungs-Infos.
 
 ## Architektur
 
-Statisches Frontend (`index.html` + `cinema-data.js`) auf **GitHub Pages**, plus
-ein optionaler **Cloudflare Worker** für zwei Formulare ("Fehler melden" und
-"Änderung vorschlagen" → jeweils ein GitHub Issue) sowie eine separate,
-nirgends verlinkte Seite `admin.html` zum Prüfen und Übernehmen offener
-Vorschläge. Übernommene Korrekturen landen in `corrections.json`, die
-`index.html` bei jedem Aufruf zusätzlich zu `cinema-data.js` live nachlädt —
-neben diesem einen, gleichen-Repo-Abruf ruft die App im laufenden Betrieb
-nichts Fremdes per `fetch()` auf (Kartenkacheln laufen über `<img>`-Tags,
-PDFs über `<iframe>`, eigene Fotos/Entwürfe liegen lokal im Browser via
-IndexedDB/localStorage).
+Modulares Zero-Build-Frontend (`index.html` + `styles/` + `src/` als native ES-Modules + `cinema-data.js`) auf **GitHub Pages**, plus ein optionaler **Cloudflare Worker** für „Fehler melden“ und „Änderung vorschlagen“ (jeweils GitHub Issue) sowie `admin.html` zum Prüfen/Übernehmen. Neben dem Abruf von `corrections.json` nutzt die App bei expliziter Umkreissuche die Open-Meteo Geocoding API (`fetch`); Kartenkacheln kommen von OpenStreetMap (im Dark-Mode per CSS-Filter gestylt, ohne API-Key), eigene Fotos/Merkliste/Entwürfe liegen lokal im Browser (IndexedDB/localStorage).
+
+### Neue UI/UX-Struktur
+- **Activity-Rail + Vollbild-Karte** (Dark-first „Projection Booth“ & Light „Swiss Index“)
+- **Leinwand-Galerie**: alle vermessenen Leinwände im optionalen 1:1-Maßstab durchsuchen & vergleichen
+- **Mini-Leinwand-Silhouetten** direkt auf den Ergebnis-Karten & **Saal-Leinwand-Visualisierung** im Tab „Säle“
+- **In-App Foto-Lightbox** für Event- & eigene Fotos (Pfeiltasten, Zoom, Quelle)
+- **Vergleichs-Dock**: per Ein-Klick-Button auf jeder Karte 2 Leinwände sammeln und im Überlagerungs-/Nebeneinander-Modus vergleichen (`?compare=a,b`)
+- **Command Palette (`Cmd/Ctrl + K`)** für schnelle Navigation & künftige Features
+- **Merkliste** (lokal gespeichert) & **Leinwandbreite-Slider** im erweiterten Filter-Drawer
 
 | Datei/Ordner | Zweck |
 |---|---|

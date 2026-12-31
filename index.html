@@ -1,1973 +1,276 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="de" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cinema Atlas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
-<style>
-:root{
-  --serif:'Fraunces',Georgia,'Times New Roman',serif;
-  --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
-  /* light (paper) */
-  --paper:#f3efe6; --paper2:#eae4d7; --card:#f7f4ec;
-  --ink:#1c1a16; --ink2:#6a6456; --line:#d8d1c0; --line2:#c5bca7;
-  --accent:#c1352b; --accent-ink:#fff;
-  --c-film143:#c1352b; --c-laser143:#b07d12; --c-dome:#2c7a57;
-  --c-gtxt190:#2f5d8a; --c-cola190:#6b5b95; --c-xenon190:#8a8275;
-  --c-other190:#9a917f; --c-other:#b3aa96;
-  --c-dolby_cinema:#3b4cc0; --c-screenx:#0e7c86; --c-fourdx:#c0398b;
-  --c-atmos:#9a7d2e; --c-isense:#a8632a; --c-cinema:#9aa0a6; --c-dbox:#1f7a6b;
-  --c-classic70:#c85a1e;
-  --cmp-a:#0e7c86; --cmp-b:#c1352b;
-  --shadow:none;
-}
-html[data-theme="dark"]{
-  --paper:#14110d; --paper2:#1c1813; --card:#1a1610;
-  --ink:#ece6d8; --ink2:#9c9382; --line:#322c24; --line2:#433c31;
-  --accent:#e2574c; --accent-ink:#1a120f;
-  --c-film143:#e2574c; --c-laser143:#d7a23f; --c-dome:#46a87f;
-  --c-gtxt190:#5d92c9; --c-cola190:#9d8ec9; --c-xenon190:#a39a89;
-  --c-other190:#8d8475; --c-other:#7d7567;
-  --c-dolby_cinema:#6f7fe0; --c-screenx:#3fb0bb; --c-fourdx:#e06bb4;
-  --c-atmos:#c4ab66; --c-isense:#cf9152; --c-cinema:#7f8690; --c-dbox:#3fb0a0;
-  --c-classic70:#e88a4a;
-  --cmp-a:#3fb0bb; --cmp-b:#e2574c;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);
-  font-size:14px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-a{color:var(--accent)}
-.mono{font-family:var(--mono)}
-.tnum{font-variant-numeric:tabular-nums}
-
-/* Masthead */
-header{border-bottom:1px solid var(--line2);padding:14px 22px 12px;display:flex;align-items:baseline;gap:18px;flex:none}
-.brand{font-family:var(--serif);font-weight:600;font-size:25px;letter-spacing:-.01em;line-height:1}
-.brand .x{color:var(--accent)}
-.tag{font-size:12px;color:var(--ink2);max-width:520px;line-height:1.45}
-.tag b{color:var(--ink);font-weight:600}
-.spacer{flex:1}
-.themebtn{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-  background:none;border:1px solid var(--line2);color:var(--ink);border-radius:2px;padding:6px 11px;cursor:pointer}
-.themebtn:hover{border-color:var(--accent);color:var(--accent)}
-
-/* Controls — consolidated toolbar at the top of the results column */
-.panetools{flex:none;border-bottom:1px solid var(--line2);padding:12px 18px 14px;
-  display:flex;flex-direction:column;gap:11px;background:var(--paper)}
-.panetools .modesw{display:flex;width:100%}
-.panetools .modesw button{flex:1;text-align:center}
-.controls{display:flex;flex-direction:column;gap:11px;padding:0;border:0}
-.ctl-search{display:block}
-.ctl-search input[type=search]{width:100%;min-width:0}
-.selrow{display:flex;gap:8px;flex-wrap:wrap}
-.selrow .ctl{flex:1;min-width:120px;display:flex;flex-direction:column;align-items:stretch;gap:3px}
-.selrow select{width:100%}
-.facetrow{display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center}
-.optrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.ctl{display:flex;align-items:center;gap:8px}
-.lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
-input[type=search],select{font-family:var(--sans);font-size:13px;background:var(--card);color:var(--ink);
-  border:1px solid var(--line2);border-radius:2px;padding:7px 10px;outline:none}
-input[type=search]{min-width:230px}
-input:focus,select:focus{border-color:var(--accent)}
-.facets{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
-.facet{font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
-  color:var(--ink);background:none;border:0;border-bottom:2px solid transparent;padding:3px 0;cursor:pointer;
-  display:inline-flex;gap:6px;align-items:center}
-.facet .sw{width:9px;height:9px;border-radius:1px;flex:none}
-.facet .ct{font-family:var(--mono);font-weight:400;color:var(--ink2);letter-spacing:0;font-size:11px}
-.facet.off{opacity:.35}
-.facet.on{border-bottom-color:var(--ink)}
-.facet:hover{color:var(--accent)}
-.fgroup{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
-  color:var(--ink2);opacity:.75;padding:0 4px 0 8px;border-left:1px solid var(--line2)}
-.fgroup:first-child{border-left:0;padding-left:0}
-.modebar{display:flex;align-items:center;gap:16px;padding:9px 22px;border-bottom:1px solid var(--line);flex:none}
-.modesw{display:inline-flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden;flex:none}
-.modesw button{font-family:var(--serif);font-size:14.5px;background:none;border:0;color:var(--ink2);
-  padding:6px 16px;cursor:pointer;border-right:1px solid var(--line2);white-space:nowrap}
-.modesw button:last-child{border-right:0}
-.modesw button.active{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.modesw button:not(.active):hover{color:var(--ink)}
-.modehint{display:none}
-.dt-web{display:inline-block;margin-top:10px;font-size:13px;font-weight:600}
-.evbox{font-size:13.5px;line-height:1.5} .evbox .evlink{display:block;margin:5px 0;font-weight:500}
-.hallstbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
-.hallstbl th{text-align:left;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.06em;
-  text-transform:uppercase;color:var(--ink2);padding:5px 6px;border-bottom:1px solid var(--line2)}
-.hallstbl td{padding:5px 6px;border-bottom:1px solid var(--line);font-family:var(--mono)}
-.hallstbl tr.imaxrow td{color:var(--accent)}
-.hallstbl tfoot td{font-weight:600;border-bottom:0;padding-top:8px}
-.rcegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
-.rcethumb{position:relative;border:1px solid var(--line);border-radius:2px;overflow:hidden;aspect-ratio:4/3;background:#000;cursor:zoom-in}
-.rcethumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
-.rcethumb:hover img{transform:scale(1.05)}
-.rcethumb .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.72));
-  color:#fff;font-size:10px;padding:10px 6px 4px;line-height:1.2}
-@media(max-width:880px){.modehint{display:none}}
-.txtbtn{background:none;border:0;color:var(--ink2);font-size:11px;cursor:pointer;text-decoration:underline;font-family:var(--mono)}
-.check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
-.check input{accent-color:var(--accent)}
-.viewtg{display:none}
-
-/* Layout */
-main{flex:1;display:flex;min-height:0;position:relative}
-#listpane{width:34%;max-width:520px;min-width:280px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line2)}
-#resizer{width:7px;flex:none;cursor:col-resize;position:relative;background:transparent;touch-action:none}
-#resizer::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--line2)}
-#resizer:hover::after,#resizer.dragging::after{left:2px;width:3px;background:var(--accent)}
-.listhead{padding:9px 22px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;
-  letter-spacing:.04em;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;flex:none}
-.listhead select{font-size:11px;padding:3px 6px}
-/* Scrollbar in Seitenfarben statt Standard-Balken */
-*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-*::-webkit-scrollbar{width:10px;height:10px}
-*::-webkit-scrollbar-track{background:transparent}
-*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:2px solid var(--paper);background-clip:padding-box}
-*::-webkit-scrollbar-thumb:hover{background:var(--accent);border-color:var(--paper);background-clip:padding-box}
-#rows{overflow:auto;flex:1}
-.row{padding:13px 22px;border-bottom:1px solid var(--line);cursor:pointer}
-.row:hover,.row.hot{background:var(--paper2)}
-.row .name{font-family:var(--serif);font-weight:500;font-size:16.5px;line-height:1.18;letter-spacing:-.005em}
-.row .extra{color:var(--accent);font-family:var(--mono);font-size:10px;vertical-align:super}
-.row .loc{font-size:12.5px;color:var(--ink2);margin-top:2px}
-.row .meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:9px;align-items:center;
-  font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-.row .meta .sw{width:8px;height:8px;border-radius:1px;display:inline-block;margin-right:5px;vertical-align:middle}
-.row .seventy{color:var(--accent);font-weight:600}
-.row .ndist{color:var(--accent);font-weight:600;font-family:var(--mono);letter-spacing:0;text-transform:none}
-.nearnote{padding:12px 22px;font-size:12.5px;line-height:1.45;color:var(--ink2);
-  background:color-mix(in srgb,var(--accent) 9%,transparent);border-bottom:1px solid var(--line2)}
-.nearnote b{color:var(--ink)}
-.nearnote .txtbtn{margin-left:8px}
-.citehead{position:sticky;top:0;z-index:2;padding:11px 22px 7px;display:flex;align-items:baseline;
-  gap:10px;flex-wrap:wrap;background:var(--paper2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line)}
-.citehead .cname{font-family:var(--serif);font-weight:600;font-size:16.5px;color:var(--ink);letter-spacing:-.005em}
-.citehead .cmeta{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink2);text-transform:uppercase}
-mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;padding:0 1px}
-.rowdetail{background:var(--paper2);border-bottom:2px solid var(--line2)}
-.rowdetail .dt-in{padding:22px 22px 30px}
-.rowdetail .dt-name{font-size:22px}
-
-#map{flex:1;min-width:0}
-.leaflet-container{background:var(--paper2);font-family:var(--sans)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border-radius:2px;box-shadow:0 2px 14px rgba(0,0,0,.25)}
-.leaflet-popup-content{margin:11px 13px;font-size:12px}
-.pp .nm{font-family:var(--serif);font-size:14px;font-weight:500}
-.pp .mt{color:var(--ink2);margin-top:3px}
-.marker-cluster div{font-family:var(--mono);font-weight:500}
-
-/* Detail slide-over */
-#sidepanel{position:absolute;top:0;right:0;bottom:0;width:480px;max-width:92%;background:var(--card);
-  border-left:1px solid var(--line2);transform:translateX(101%);transition:transform .26s cubic-bezier(.4,0,.2,1);
-  overflow:auto;z-index:1200;box-shadow:-8px 0 30px rgba(0,0,0,.16)}
-#sidepanel.open{transform:none}
-.dt-x{position:absolute;top:14px;right:16px;background:none;border:0;font-size:22px;line-height:1;color:var(--ink2);cursor:pointer}
-.dt-x:hover{color:var(--accent)}
-.dt-in{padding:26px 26px 50px}
-.dt-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.dt-name{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.1;margin:8px 0 4px;letter-spacing:-.01em}
-.dt-loc{color:var(--ink2);font-size:13px}
-.dt-svg{margin:22px 0 8px;border:1px solid var(--line);background:var(--paper);border-radius:2px;padding:14px}
-.dt-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink2);letter-spacing:.04em;text-align:center;margin-top:6px}
-.specs{width:100%;border-collapse:collapse;margin:18px 0 4px;font-size:13px}
-.specs th{text-align:left;font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--ink2);padding:7px 0;width:42%;vertical-align:top;border-bottom:1px solid var(--line)}
-.specs td{padding:7px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
-.sectit{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--ink2);margin:26px 0 12px;border-bottom:1px solid var(--line2);padding-bottom:6px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}
-.thumb{position:relative;border:1px solid var(--line);border-radius:2px;overflow:hidden;aspect-ratio:4/3;background:#000}
-.thumb img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
-.thumb .del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.62);color:#fff;border:0;width:22px;height:22px;border-radius:50%;cursor:pointer}
-.addbtn{display:inline-block;margin-top:12px;font-family:var(--sans);font-weight:600;font-size:12.5px;
-  background:var(--accent);color:var(--accent-ink);border-radius:2px;padding:8px 14px;cursor:pointer}
-.hint{color:var(--ink2);font-size:11px;line-height:1.5;margin-top:9px}
-.empty{color:var(--ink2);font-size:12px;padding:6px 0}
-.specs .muted{color:var(--ink2);font-weight:400}
-.editlink{background:none;border:0;color:var(--accent);font-size:11px;cursor:pointer;text-decoration:underline;margin-left:8px;font-family:var(--mono)}
-.editform label{display:block;font-size:10px;color:var(--ink2);margin-top:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em}
-.editform input,.editform select{width:100%;margin-top:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line2);border-radius:2px;padding:7px 9px;font-size:13px;font-family:var(--sans)}
-.editform input:focus,.editform select:focus{border-color:var(--accent);outline:none}
-.editform .erow{display:flex;gap:10px}.editform .erow>label,.editform .erow>button{flex:1}
-.ghost{background:none;border:1px solid var(--line2);color:var(--ink);border-radius:2px;padding:9px 12px;font-size:13px;cursor:pointer;margin-top:10px}
-.ghost:hover{border-color:var(--accent)}
-.ghost.danger{color:var(--accent);border-color:var(--accent)}
-.edited{color:var(--accent);font-size:11px;margin-left:5px}
-
-/* ===== Screen Comparison Modal ===== */
-.cmp-modal{position:fixed;inset:0;z-index:2200;display:flex;align-items:center;justify-content:center;padding:16px}
-.cmp-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(2px)}
-.cmp-card{position:relative;z-index:1;background:var(--card);border:1px solid var(--line2);border-radius:3px;
-  width:880px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 18px 45px rgba(0,0,0,.38);overflow:hidden}
-.cmp-header{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
-.cmp-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.cmp-title{font-family:var(--serif);font-size:22px;font-weight:600;margin:4px 0 0;color:var(--ink);letter-spacing:-.01em}
-.cmp-close{background:none;border:0;font-size:26px;line-height:1;color:var(--ink2);cursor:pointer;padding:0 4px}
-.cmp-close:hover{color:var(--accent)}
-.cmp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 22px}
-.cmp-pickers{display:flex;gap:12px;align-items:flex-end;margin-bottom:10px}
-.cmp-slot{flex:1;min-width:0}
-.cmp-slot-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);
-  display:flex;align-items:center;gap:6px;margin-bottom:5px}
-.cmp-badge-dot{display:inline-block;width:9px;height:9px;border-radius:1px}
-.cmp-badge-dot.a{background:var(--cmp-a)}
-.cmp-badge-dot.b{background:var(--cmp-b)}
-.cmp-select{width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line2);border-radius:2px;
-  padding:7px 9px;font-size:12.5px;font-family:var(--sans)}
-.cmp-select:focus{border-color:var(--accent);outline:none}
-.cmp-swap-btn{flex:none;background:var(--paper2);border:1px solid var(--line2);border-radius:2px;height:35px;width:38px;
-  display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:var(--ink);transition:border-color .15s}
-.cmp-swap-btn:hover{border-color:var(--accent);color:var(--accent)}
-.cmp-presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;font-size:11px}
-.cmp-presets-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-right:2px}
-.cmp-preset-chips{display:flex;flex-wrap:wrap;gap:5px}
-.cmp-preset-btn{background:var(--paper);border:1px solid var(--line2);border-radius:2px;padding:3px 8px;font-size:11px;
-  font-family:var(--mono);color:var(--ink2);cursor:pointer;transition:all .15s}
-.cmp-preset-btn:hover{border-color:var(--accent);color:var(--ink);background:var(--paper2)}
-.cmp-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.cmp-view-modes button{padding:5px 12px;font-size:12px}
-.cmp-legend{display:flex;gap:14px;font-family:var(--mono);font-size:11px;color:var(--ink2)}
-.cmp-leg-item{display:inline-flex;align-items:center;gap:6px}
-.cmp-swatch{display:inline-block;width:12px;height:7px;border-radius:1px}
-.cmp-swatch.a{background:var(--cmp-a)}
-.cmp-swatch.b{background:var(--cmp-b);border:1px dashed var(--cmp-b)}
-.cmp-graphic-wrap{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:12px 14px 8px;margin-bottom:14px}
-.cmp-graphic-cap{font-family:var(--mono);font-size:10.5px;color:var(--ink2);letter-spacing:.04em;text-align:center;margin-top:6px}
-.cmp-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
-.cmp-table th,.cmp-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-.cmp-table thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink2);font-weight:500;text-align:left;border-bottom:1px solid var(--line2)}
-.cmp-table tbody th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink2);font-weight:400;text-align:left;width:24%}
-.cmp-table td.col-a{font-family:var(--mono);font-size:12px;width:32%;color:var(--ink)}
-.cmp-table td.col-b{font-family:var(--mono);font-size:12px;width:32%;color:var(--ink)}
-.cmp-table td.col-diff{font-family:var(--mono);font-size:11px;width:12%;text-align:right}
-.cmp-table tr:hover td{background:var(--paper2)}
-.diff-pos{color:var(--accent);font-weight:600}
-.diff-neg{color:var(--ink2)}
-.diff-neutral{color:var(--ink2)}
-.cmp-footer{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);background:var(--paper2)}
-.cmp-share-status{font-family:var(--mono);font-size:11px;color:var(--accent)}
-.cmp-spacer{flex:1}
-
-footer{display:none}
-
-/* Mobile scaffold: hidden on desktop, activated by the media query below.
-   The actual controls (search, mode switch, filters, list) are relocated
-   into these shells by JS, so all existing behaviour keeps working. */
-#mchrome,#msheet,#mfilter{display:none}
-
-@media(max-width:820px){
-  /* ===== Mobile-first: full-screen map + draggable list sheet ===== */
-  body{overflow:hidden}
-  /* desktop chrome is emptied by JS, then hidden here */
-  header,.panetools,footer{display:none!important}
-  main{position:static;display:block}
-  #listpane{width:auto;max-width:none;min-width:0;border:0;height:100%}
-  #resizer{display:none}
-
-  /* map fills the whole screen behind the floating UI */
-  #map{position:fixed;inset:0;width:auto;height:auto;min-width:0;z-index:0}
-  .leaflet-control-zoom{display:none}
-  .leaflet-control-attribution{font-size:9px;opacity:.7}
-
-  /* --- floating top bar: search + filter, then the mode switch --- */
-  #mchrome{display:block;position:fixed;top:0;left:0;right:0;z-index:1000;
-    padding:calc(env(safe-area-inset-top,0px) + 9px) 10px 8px;pointer-events:none}
-  #mtop{display:flex;gap:8px}
-  #msearch{flex:1;display:flex;align-items:center;gap:4px;background:var(--card);
-    border:1px solid var(--line2);border-radius:999px;padding:0 8px 0 14px;pointer-events:auto;
-    box-shadow:0 2px 12px rgba(0,0,0,.14)}
-  #msearch::before{content:"⌕";font-size:18px;color:var(--ink2);line-height:1}
-  #msearch input[type=search]{flex:1;min-width:0;width:auto;border:0!important;background:none;
-    padding:12px 4px;font-size:16px}
-  #mfilterbtn{flex:none;pointer-events:auto;display:inline-flex;align-items:center;gap:7px;
-    background:var(--card);border:1px solid var(--line2);border-radius:999px;padding:0 16px;
-    font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer;
-    box-shadow:0 2px 12px rgba(0,0,0,.14)}
-  #mfilterbtn .fdot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:none}
-  #mfilterbtn.on{border-color:var(--accent);color:var(--accent)}
-  #mfilterbtn.on .fdot{display:inline-block}
-  #mmode{display:flex;justify-content:center;margin-top:9px;pointer-events:none}
-  #mmode .modesw{pointer-events:auto;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.14)}
-  #mmode .modesw button{padding:8px 20px;font-size:14.5px}
-
-  /* --- bottom list sheet (draggable) --- */
-  #msheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:900;
-    height:var(--sheet-h,46dvh);max-height:92dvh;background:var(--card);
-    border-top:1px solid var(--line2);border-radius:18px 18px 0 0;
-    box-shadow:0 -6px 28px rgba(0,0,0,.22);transition:height .3s cubic-bezier(.4,0,.2,1)}
-  #msheet.dragging{transition:none}
-  #mhandle{flex:none;padding:9px 16px 4px;display:flex;flex-direction:column;align-items:center;
-    gap:2px;cursor:grab;touch-action:none;user-select:none}
-  #mhandle .grip{width:40px;height:5px;border-radius:3px;background:var(--line2)}
-  #msheetbody{flex:1;min-height:0;display:flex}
-  #msheetbody #listpane{flex:1;display:flex;flex-direction:column;min-height:0}
-  #msheetbody .listhead{padding:7px 18px 9px;font-size:11px}
-  #msheetbody #rows{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
-  .row{padding:14px 18px}
-  .row .name{font-size:16.5px}
-  .citehead{padding:10px 18px 6px}
-  .nearnote{padding:12px 18px}
-
-  /* --- filter sheet (full-screen modal) --- */
-  #mfilter{display:flex;flex-direction:column;position:fixed;inset:0;z-index:1500;background:var(--paper);
-    transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
-    padding-top:env(safe-area-inset-top,0px)}
-  #mfilter.open{transform:none}
-  #mfilterhead{flex:none;display:flex;align-items:center;justify-content:space-between;
-    padding:15px 18px;border-bottom:1px solid var(--line)}
-  #mfilterhead .brand{font-family:var(--serif);font-weight:600;font-size:21px}
-  #mfilterdone{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;
-    padding:10px 22px;font-family:var(--sans);font-weight:600;font-size:14.5px;cursor:pointer}
-  #mfilterbody{flex:1;overflow:auto;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 30px)}
-  #mfilterbody .msec{margin-top:22px}
-  #mfilterbody .msec:first-child{margin-top:6px}
-  #mfilterbody .mlabel{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
-    color:var(--ink2);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-  #mfilterbody .ctl{display:block}
-  #mfilterbody .ctl .lbl{display:block;margin-bottom:5px}
-  #mfilterbody select{width:100%;padding:12px;font-size:15px;margin-bottom:12px}
-  #mfilterbody #facets{display:flex;flex-wrap:wrap;gap:9px}
-  #mfilterbody .facet{border:1px solid var(--line2);border-radius:999px;padding:9px 15px;font-size:12px}
-  #mfilterbody .facet.on{border-bottom-width:1px;border-color:var(--ink);background:var(--paper2)}
-  #mfilterbody .facet.off{opacity:.4}
-  #mtxtrow{display:flex;gap:16px;align-items:center;margin-top:12px}
-  #mfilterbody .check{font-size:15px;padding:11px 0;display:flex}
-  #mactions{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
-  #mactions .themebtn{padding:11px 15px;font-size:12.5px}
-
-  /* --- detail becomes a full-screen sheet sliding up from the bottom --- */
-  #sidepanel{position:fixed;inset:0;width:auto;max-width:none;border:0;border-radius:0;
-    box-shadow:none;transform:translateY(100%);padding-top:env(safe-area-inset-top,0px);z-index:1600}
-  #sidepanel.open{transform:none}
-  .dt-x{top:calc(env(safe-area-inset-top,0px) + 12px);font-size:26px}
-  .dt-in{padding:26px 20px calc(env(safe-area-inset-bottom,0px) + 60px)}
-  .dt-name{font-size:24px}
-
-  /* --- compare modal mobile sheet --- */
-  .cmp-modal{padding:0;align-items:flex-end}
-  .cmp-card{border-radius:16px 16px 0 0;max-height:92vh;border-bottom:0}
-  .cmp-header{padding:14px 16px 10px}
-  .cmp-body{padding:14px 16px 20px}
-  .cmp-pickers{flex-direction:column;gap:8px}
-  .cmp-swap-btn{align-self:center;transform:rotate(90deg);height:30px;width:32px}
-  .cmp-toolbar{flex-direction:column;align-items:flex-start;gap:8px}
-  .cmp-table thead th:nth-child(4),.cmp-table tbody td.col-diff{display:none}
-  .cmp-table tbody th{width:30%}
-  .cmp-table td.col-a,.cmp-table td.col-b{width:35%}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cinema Atlas — IMAX &amp; Premium-Leinwände</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
 </head>
 <body>
-<header>
-  <div class="brand">Cinema<span class="x">·</span>Atlas</div>
-  <div class="tag">Kinosäle nach Premium-Format — IMAX weltweit (mit Leinwandmaßen), dazu <b>Dolby&nbsp;Cinema</b>, <b>ScreenX</b>, <b>4DX</b>, <b>iSense</b> &amp; <b>Dolby&nbsp;Atmos</b> (Start: Deutschland).</div>
-  <div class="spacer"></div>
-  <button class="themebtn viewtg" id="viewBtn">Karte</button>
-  <a class="themebtn" href="anleitung.html" target="_blank" style="text-decoration:none" title="Anleitung: Einträge hinzufügen, bearbeiten, Formate, Koordinaten">Anleitung</a>
-  <button class="themebtn" id="compareBtn" title="Zwei Leinwände vergleichen">Vergleichen</button>
-  <button class="themebtn" id="reportBtn" title="Ein fehlendes oder falsches Kino melden">Fehler melden</button>
-  <button class="themebtn" id="exportBtn" title="Eigene Korrekturen als corrections.json speichern (für update.py)">Export</button>
-  <button class="themebtn" id="themeBtn">Dunkel</button>
-  <button class="themebtn" id="langBtn" title="Sprache / Language">DE</button>
-</header>
+  <div id="app">
+    <!-- Left Activity Rail (Bottom nav on mobile) -->
+    <nav id="rail" aria-label="Hauptnavigation">
+      <button class="rail-brand" type="button" title="Cinema Atlas" aria-label="Cinema Atlas">
+        <!-- Geometric Cinema Screen + Map Pin mark -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2.5 5.5Q12 3.2 21.5 5.5V16Q12 13.7 2.5 16Z" fill="currentColor" stroke="none"/>
+          <path d="M12 7.6a2.3 2.3 0 0 1 2.3 2.3c0 1.65-2.3 3.7-2.3 3.7S9.7 11.55 9.7 9.9A2.3 2.3 0 0 1 12 7.6Z" fill="var(--surface-1)" stroke="none"/>
+          <circle cx="12" cy="9.9" r="0.85" fill="currentColor" stroke="none"/>
+          <line x1="7.5" y1="19.5" x2="16.5" y2="19.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
 
-<main>
-  <section id="listpane">
-    <div class="panetools">
-      <div class="modesw">
-        <button data-mode="imax">IMAX</button>
-        <button data-mode="premium">Premium</button>
-        <button data-mode="cinema">Alle Kinos</button>
+      <div class="rail-group">
+        <button class="rail-btn active" id="navDiscover" type="button" title="Karte &amp; Liste" aria-label="Karte &amp; Liste">
+          <svg viewBox="0 0 24 24"><path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/></svg>
+        </button>
+        <button class="rail-btn" id="navScreens" type="button" title="Leinwand-Galerie" aria-label="Leinwand-Galerie">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        </button>
+        <button class="rail-btn" id="navCompare" type="button" title="Leinwände vergleichen" aria-label="Leinwände vergleichen">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="10" height="12" rx="1.5"/><rect x="11" y="4" width="10" height="14" rx="1.5" stroke-dasharray="3 2"/></svg>
+          <span class="rail-badge" id="cmpBadge" data-count="0"></span>
+        </button>
+        <button class="rail-btn" id="navFavorites" type="button" title="Merkliste" aria-label="Merkliste">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span class="rail-badge" id="favBadge" data-count="0"></span>
+        </button>
       </div>
-      <span class="modehint" id="modehint"></span>
-      <div class="controls">
-        <div class="ctl ctl-search"><input type="search" id="q" placeholder="Suche: Kino, Stadt, Land …"></div>
-        <div class="selrow">
-          <div class="ctl"><span class="lbl">Region</span><select id="region"><option value="">alle</option></select></div>
-          <div class="ctl"><span class="lbl">Land</span><select id="country"><option value="">alle Länder</option></select></div>
-          <div class="ctl"><span class="lbl">Sort</span><select id="sort">
-            <option value="co">Land</option>
-            <option value="n">Name</option>
-            <option value="ci">Stadt</option>
-            <option value="area">Leinwandfläche</option>
-            <option value="ar">Seitenverhältnis</option>
-          </select></div>
-        </div>
-        <div class="facetrow">
-          <div class="facets" id="facets"></div>
-          <button class="txtbtn" id="allOn">alle</button>
-          <button class="txtbtn" id="allOff">keine</button>
-        </div>
-        <div class="optrow">
-          <label class="check" id="detailWrap" style="display:none"><input type="checkbox" id="detailToggle"> 1.90-Technik aufschlüsseln</label>
-          <label class="check" title="Nur echte IMAX-70-mm-Filmprojektion (15/70, 1.43:1) — nicht klassisches 70 mm"><input type="checkbox" id="film70"> IMAX 70-mm-Film</label>
-          <label class="check"><input type="checkbox" id="commercial"> kommerziell</label>
-          <label class="check"><input type="checkbox" id="coupled" checked> an Karte koppeln</label>
+
+      <div class="rail-spacer"></div>
+
+      <div class="rail-group rail-desktop-only">
+        <button class="rail-btn" id="railReport" type="button" title="Fehler melden" aria-label="Fehler melden">
+          <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+        </button>
+        <button class="rail-btn" id="railExport" type="button" title="Änderungen exportieren" aria-label="Änderungen exportieren">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        </button>
+        <button class="rail-btn" id="railTheme" type="button" title="Design wechseln" aria-label="Design wechseln">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button class="rail-btn" id="railLang" type="button" title="Sprache wechseln" aria-label="Sprache wechseln">
+          <span class="rail-lang" id="railLangLbl">DE</span>
+        </button>
+        <a class="rail-btn" id="railGuide" href="anleitung.html" target="_blank" rel="noopener" title="Anleitung" aria-label="Anleitung">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Stage -->
+    <main id="stage">
+      <!-- View 1: Discover (Side List + Map) -->
+      <div id="discoverView">
+        <section id="sideList" aria-label="Kino-Verzeichnis">
+          <div id="mobileSheetHandle" aria-hidden="true"><span></span></div>
+          <div class="panel-header">
+            <div class="panel-title-row">
+              <span class="panel-brand-name">Cinema Atlas</span>
+              <span class="panel-sub-count" id="panelCount">—</span>
+              <button class="cmd-trigger" id="cmdTrigger" type="button" title="Befehlspalette öffnen">⌘K</button>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <label for="qInput" class="sr-only">Suche</label>
+              <input type="search" id="qInput" placeholder="Suche: Kino, Stadt, Land…" autocomplete="off">
+              <button class="search-clear" id="qClear" type="button" aria-label="Suche leeren">&times;</button>
+            </div>
+
+            <div class="seg" role="group" aria-label="Format-Ebene">
+              <button type="button" id="modeImax" data-scope="imax" class="active">IMAX</button>
+              <button type="button" id="modePremium" data-scope="premium">Premium</button>
+              <button type="button" id="modeAll" data-scope="cinema">Alle Kinos</button>
+            </div>
+
+            <div class="filter-strip">
+              <button class="filter-btn" id="filterBtn" type="button">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                <span id="filterBtnLbl">Filter</span>
+              </button>
+              <div id="chipStrip"></div>
+            </div>
+
+            <div class="active-pills" id="activePills"></div>
+          </div>
+
+          <div class="list-meta-bar">
+            <span id="listMetaCount">—</span>
+            <select id="sortSelect" class="mini-select" aria-label="Sortierung">
+              <option value="area">Fläche (größte)</option>
+              <option value="co">Land</option>
+              <option value="n">Name</option>
+              <option value="ci">Stadt</option>
+              <option value="ar">Format</option>
+            </select>
+          </div>
+
+          <div id="rowsWrap"></div>
+        </section>
+
+        <div id="resizer" role="separator" aria-orientation="vertical" title="Breite anpassen"></div>
+
+        <div id="mapWrap">
+          <div id="map"></div>
+          <div class="map-style-ctrl">
+            <button class="map-style-btn" id="mapStyleBtn" type="button" aria-expanded="false" aria-controls="mapStyleMenu" title="Kartenstil wechseln">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span id="mapStyleBtnLbl">Karte</span>
+            </button>
+            <div class="map-style-menu" id="mapStyleMenu" hidden></div>
+          </div>
+          <div class="map-fab-top">
+            <button class="search-area-btn" id="searchAreaBtn" type="button">In diesem Bereich suchen</button>
+          </div>
+          <div class="map-pick-banner" id="mapPickBanner"></div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i style="background:var(--c-film143)"></i><b id="legImaxLg">70mm</b></span>
+            <span><i style="background:var(--c-laser143)"></i><b>1.43 Laser</b></span>
+            <span><i style="background:var(--c-gtxt190)"></i><b id="legImaxStd">1.90</b></span>
+            <span><i style="background:var(--c-dome)"></i><b>Dome</b></span>
+            <span><i style="background:var(--c-dolby_cinema)"></i><b id="legPremium">Dolby</b></span>
+            <span><i style="background:var(--c-screenx)"></i><b>ScreenX</b></span>
+            <span><i style="background:var(--c-fourdx)"></i><b>4DX</b></span>
+            <span><i style="background:var(--c-cinema)"></i><b id="legCinema">Kino</b></span>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="listhead"><span id="count">—</span></div>
-    <div id="rows"></div>
-  </section>
-  <div id="resizer" title="Ziehen, um die Breite anzupassen"></div>
-  <div id="map"></div>
-  <aside id="sidepanel"><button class="dt-x" id="sidex">×</button><div class="dt-in" id="sidein"></div></aside>
+
+      <!-- View 2: Screens Gallery -->
+      <section id="screensView" class="full-view" aria-label="Leinwand-Galerie"></section>
+
+      <!-- View 3: Watchlist / Favorites -->
+      <section id="favoritesView" class="full-view" aria-label="Merkliste"></section>
+    </main>
+  </div>
+
+  <!-- Tabbed Inspector Slide-over -->
+  <aside id="inspector" aria-hidden="true" inert aria-label="Kino-Details"></aside>
+
+  <!-- Floating Comparison Dock -->
+  <div id="compareDock" aria-hidden="true"></div>
 
   <!-- Screen Comparison Modal -->
-  <div id="compareModal" class="cmp-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
-    <div class="cmp-backdrop" id="cmpBackdrop"></div>
-    <div class="cmp-card">
-      <div class="cmp-header">
-        <div class="cmp-title-wrap">
-          <div class="cmp-kicker" id="cmpKicker">Cinema Atlas &mdash; Maßstabsvergleich</div>
-          <h2 class="cmp-title" id="cmpTitle">Leinwandvergleich</h2>
-        </div>
-        <button class="cmp-close" id="cmpClose" title="Schließen">&times;</button>
+  <div class="modal-overlay" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="cmpModalTitle" aria-hidden="true">
+    <div class="modal-backdrop" id="cmpBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="cmpModalTitle">Leinwandvergleich</h2>
+        <button class="insp-close" id="cmpClose" type="button" aria-label="Schließen">&times;</button>
       </div>
-      <div class="cmp-body">
+      <div class="modal-body">
         <div class="cmp-pickers">
           <div class="cmp-slot">
-            <div class="cmp-slot-label"><span class="cmp-badge-dot a"></span><span id="cmpSlotLabelA">Kino A</span></div>
-            <select id="cmpSelectA" class="cmp-select"></select>
+            <label for="cmpSelA"><i class="cmp-swatch" style="background:var(--cmp-a);margin:0"></i><span id="cmpLblA">Leinwand A</span></label>
+            <select id="cmpSelA"></select>
           </div>
-          <button class="cmp-swap-btn" id="cmpSwapBtn" title="Kinos tauschen" type="button">&harr;</button>
+          <button class="btn cmp-swap" id="cmpSwap" type="button" title="Tauschen" aria-label="Leinwände tauschen">&harr;</button>
           <div class="cmp-slot">
-            <div class="cmp-slot-label"><span class="cmp-badge-dot b"></span><span id="cmpSlotLabelB">Kino B</span></div>
-            <select id="cmpSelectB" class="cmp-select"></select>
+            <label for="cmpSelB"><i class="cmp-swatch" style="background:var(--cmp-b);margin:0"></i><span id="cmpLblB">Leinwand B</span></label>
+            <select id="cmpSelB"></select>
           </div>
         </div>
 
-        <div class="cmp-presets" id="cmpPresets">
-          <span class="cmp-presets-label" id="cmpPresetsLabel">Referenzen:</span>
-          <div class="cmp-preset-chips" id="cmpPresetChips"></div>
-        </div>
+        <div class="cmp-presets" id="cmpPresets"></div>
 
         <div class="cmp-toolbar">
-          <div class="modesw cmp-view-modes">
-            <button id="cmpBtnOverlay" class="on" type="button">Überlagerung</button>
-            <button id="cmpBtnSide" type="button">Nebeneinander</button>
+          <div class="seg seg-2" style="width:240px">
+            <button id="cmpModeOverlay" type="button" class="active">Überlagerung</button>
+            <button id="cmpModeSide" type="button">Nebeneinander</button>
           </div>
-          <div class="cmp-legend" id="cmpLegend">
-            <span class="cmp-leg-item"><span class="cmp-swatch a"></span><span id="cmpLegA">Kino A</span></span>
-            <span class="cmp-leg-item"><span class="cmp-swatch b"></span><span id="cmpLegB">Kino B</span></span>
+          <div class="cmp-legend">
+            <span><i class="cmp-swatch" style="background:var(--cmp-a);margin:0"></i><b id="cmpLegA" style="font-weight:500"></b></span>
+            <span><i class="cmp-swatch" style="background:var(--cmp-b);margin:0"></i><b id="cmpLegB" style="font-weight:500"></b></span>
           </div>
         </div>
 
-        <div class="cmp-graphic-wrap" id="cmpGraphicWrap">
-          <div id="cmpSvg"></div>
-          <div class="cmp-graphic-cap" id="cmpGraphicCap">Maßstabsgetreu &mdash; Figur = 1,80 m</div>
-        </div>
-
-        <div id="cmpSpecsWrap"></div>
+        <div class="screen-stage" id="cmpSvgWrap"></div>
+        <div id="cmpSpecs"></div>
       </div>
-      <div class="cmp-footer">
-        <button class="themebtn" id="cmpShareBtn" type="button">Link kopieren</button>
-        <span class="cmp-share-status" id="cmpShareStatus"></span>
-        <div class="cmp-spacer"></div>
-        <button class="themebtn" id="cmpCloseBtn" type="button">Schließen</button>
+      <div class="modal-foot">
+        <button class="btn" id="cmpShare" type="button">Link kopieren</button>
+        <div class="spacer"></div>
+        <button class="btn" id="cmpCloseFoot" type="button">Schließen</button>
       </div>
     </div>
   </div>
-</main>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="cinema-data.js?v=20260806b"></script>
-<script src="config.js"></script>
-<script>
-/* ================= i18n (EN default, toggle to DE) ================= */
-let LANG = localStorage.getItem('lang') || 'en';
-const t = (en,de)=> LANG==='de' ? de : en;   // inline bilingual helper
-// Region- und Ländernamen im Datensatz sind deutsch -> Anzeige-Übersetzung für EN
-const REG_EN={"Afrika":"Africa","Asien & Naher Osten":"Asia & Middle East","Europa":"Europe",
-  "Lateinamerika & Karibik":"Latin America & Caribbean","Nordamerika":"North America","Ozeanien":"Oceania"};
-const CO_EN={"Aruba":"Aruba","Australien":"Australia","Bahamas":"Bahamas","Bahrain":"Bahrain","Belgien":"Belgium",
-  "Brasilien":"Brazil","China":"China","Curaçao":"Curaçao","Dänemark":"Denmark","Deutschland":"Germany","Ecuador":"Ecuador",
-  "Finnland":"Finland","Frankreich":"France","Hongkong":"Hong Kong","Indien":"India","Indonesien":"Indonesia","Irland":"Ireland",
-  "Italien":"Italy","Japan":"Japan","Kanada":"Canada","Katar":"Qatar","Kolumbien":"Colombia","Kuwait":"Kuwait","Lettland":"Latvia",
-  "Luxemburg":"Luxembourg","Malaysia":"Malaysia","Marokko":"Morocco","Mexiko":"Mexico","Neuseeland":"New Zealand",
-  "Niederlande":"Netherlands","Norwegen":"Norway","Oman":"Oman","Österreich":"Austria","Peru":"Peru","Philippinen":"Philippines",
-  "Polen":"Poland","Portugal":"Portugal","Rumänien":"Romania","Saudi-Arabien":"Saudi Arabia","Schweden":"Sweden","Schweiz":"Switzerland",
-  "Serbien":"Serbia","Singapur":"Singapore","Slowakei":"Slovakia","Spanien":"Spain","Südafrika":"South Africa","Südkorea":"South Korea",
-  "Taiwan":"Taiwan","Thailand":"Thailand","Tschechien":"Czechia","Türkei":"Türkiye","UK":"UK","Ukraine":"Ukraine","Ungarn":"Hungary",
-  "USA":"USA","VAE":"UAE","Vietnam":"Vietnam"};
-const trReg=r=> LANG==='de' ? r : (REG_EN[r]||r);
-const trCo =c=> LANG==='de' ? c : (CO_EN[c]||c);
-
-const FORMATS={
-  film143:{label:"IMAX 70 mm Film",short:"70 mm · 1.43",ar:"1.43:1",group:"imax"},
-  laser143:{label:"IMAX 1.43:1 Laser",short:"1.43 · Laser",ar:"1.43:1",group:"imax"},
-  dome:{label:"IMAX Dome",short:"Dome",ar:"Dome",group:"imax"},
-  gtxt190:{label:"IMAX 1.90:1 GT/XT",short:"1.90 · GT/XT",ar:"1.90:1",group:"imax"},
-  cola190:{label:"IMAX 1.90:1 CoLa",short:"1.90 · CoLa",ar:"1.90:1",group:"imax"},
-  xenon190:{label:"IMAX 1.90:1 Xenon",short:"1.90 · Xenon",ar:"1.90:1",group:"imax"},
-  other190:{label:"IMAX 1.90:1 ?",short:"1.90 · ?",ar:"1.90:1",group:"imax"},
-  other:{label:"IMAX Sonstige",short:"Sonstige",ar:"—",group:"imax"},
-  classic70:{label:"70 mm (klassisch, 5-Perf)",short:"70 mm · 2.20",ar:"2.20:1",group:"weitere"},
-  dolby_cinema:{label:"Dolby Cinema",short:"Dolby Cinema",ar:"—",group:"weitere"},
-  screenx:{label:"ScreenX 270°",short:"ScreenX",ar:"—",group:"weitere"},
-  fourdx:{label:"4DX",short:"4DX",ar:"—",group:"weitere"},
-  isense:{label:"iSense (UCI)",short:"iSense",ar:"—",group:"weitere"},
-  atmos:{label:"Dolby Atmos",short:"Atmos",ar:"—",group:"weitere"},
-  dbox:{label:"D-BOX Motion",short:"D-BOX",ar:"—",group:"weitere"},
-  cinema:{label:"Kino (allgemein)",short:"Kino",ar:"—",group:"cinema"},
-};
-const IMAXCATS=new Set(['film143','laser143','dome','gtxt190','cola190','xenon190','other190','other']);
-const FDESC={
-  classic70:"70 mm (klassisch) — analoge 5-Perf-Filmprojektion (Todd-AO-Linie, ~2,20:1) auf großer, teils gekrümmter Leinwand. NICHT IMAX: IMAX-70-mm läuft mit 15 Perforationen quer und ist fast quadratisch (1,43:1). Klassisches 70 mm ist 5-Perf, vertikal, breit-panoramisch.",
-  dolby_cinema:"Dolby Cinema — Dolby-Vision-Laserprojektion (sehr hoher Kontrast, HDR) plus Dolby Atmos in einem eigens gestalteten Saal.",
-  screenx:"ScreenX (CJ 4DPLEX) — 270°-Panorama: das Bild wird auf die linke und rechte Seitenwand erweitert.",
-  fourdx:"4DX (CJ 4DPLEX) — Bewegungssitze plus Effekte: Wind, Wasser, Nebel, Duft synchron zum Film.",
-  isense:"iSense — UCI-Premiumsaal mit großer Leinwand und Dolby Atmos.",
-  atmos:"Dolby Atmos — objektbasierter 3D-Ton mit zusätzlichen Deckenlautsprechern.",
-  dbox:"D-BOX Motion-Seats — einzelne Sitze bewegen sich synchron zum Film (Bewegung wie bei 4DX, jedoch ohne Wind/Wasser/Duft).",
-  cinema:"Reguläres Kino — Standort & Website aus OpenStreetMap. Ein evtl. vorhandenes Premium-Format ist hier nicht separat erfasst.",
-};
-const IMAXCATSARR=[...IMAXCATS];
-// Eine Hierarchie: grobe Stufe (Umschalter) -> passende Chips. Keine Wiederholung.
-const SCOPES={
-  imax:{chips:[
-    {key:'70',  label:'70 mm Film', cats:['film143'], color:'--c-film143'},
-    {key:'l143',label:'1.43:1 Laser',cats:['laser143'],color:'--c-laser143'},
-    {key:'190', label:'1.90:1',     cats:['gtxt190','cola190','xenon190','other190','other'],color:'--c-gtxt190'},
-    {key:'dome',label:'Dome',       cats:['dome'],    color:'--c-dome'},
-  ], detail:[ // ersetzt '190', wenn „aufschlüsseln" an ist
-    {key:'gtxt190', label:'1.90 GT/XT',cats:['gtxt190'], color:'--c-gtxt190'},
-    {key:'cola190', label:'1.90 CoLa', cats:['cola190'], color:'--c-cola190'},
-    {key:'xenon190',label:'1.90 Xenon',cats:['xenon190','other190','other'],color:'--c-xenon190'},
-  ]},
-  premium:{chips:[
-    {key:'imax',        label:'IMAX',        cats:IMAXCATSARR,    color:'--c-film143'},
-    {key:'classic70',   label:'70 mm (klassisch)',cats:['classic70'],color:'--c-classic70'},
-    {key:'dolby_cinema',label:'Dolby Cinema',cats:['dolby_cinema'],color:'--c-dolby_cinema'},
-    {key:'screenx',     label:'ScreenX',     cats:['screenx'],   color:'--c-screenx'},
-    {key:'fourdx',      label:'4DX',         cats:['fourdx'],    color:'--c-fourdx'},
-    {key:'isense',      label:'iSense',      cats:['isense'],    color:'--c-isense'},
-    {key:'atmos',       label:'Dolby Atmos', cats:['atmos'],     color:'--c-atmos'},
-    {key:'dbox',        label:'D-BOX',       cats:['dbox'],      color:'--c-dbox'},
-  ]},
-  cinema:{chips:[
-    {key:'imax',   label:'IMAX',            cats:IMAXCATSARR, color:'--c-film143'},
-    {key:'premium',label:'Premium-Formate', cats:['dolby_cinema','screenx','fourdx','isense','atmos','dbox','classic70'],color:'--c-dolby_cinema'},
-    {key:'cinema', label:'sonstige Kinos',  cats:['cinema'],  color:'--c-cinema'},
-  ]},
-};
-const cv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
-const catColor=cat=>cv('--c-'+cat);
-const norm=s=>(s||"").toString().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const cid=d=>slug(d.n+'-'+d.ci);
-const area=d=>d.cat==='dome'?(d.w?Math.PI*(d.w/2)*(d.w/2):0):((d.w||0)*(d.h||0));
-function dimText(d){
-  if(d.cat==='dome') return d.w?{main:'Ø '+d.w+' m',sub:t('Dome','Kuppel')}:{main:'—',sub:''};
-  if(d.w&&d.h) return {main:d.w+' × '+d.h,sub:t('metres (W×H)','Meter (B×H)')};
-  if(d.w) return {main:d.w+' m',sub:''};
-  return {main:'—',sub:t('n/a','k. A.')};
-}
-
-const active=new Set();   // aktive Chip-Keys der aktuellen Stufe
-let photoCounts={},db=null,coupled=true,scope='cinema',detailOn=false,curChips=[];
-
-/* ---- Korrekturen: geteilt (von Admin bestätigt, aus corrections.json) + lokal (eigener Browser) ---- */
-const PATCH_FIELDS=['n','ci','co','st','url','note','lat','lng'];
-let OVERRIDES={},editingId=null,pickMode=false,SHARED={};
-try{OVERRIDES=JSON.parse(localStorage.getItem('cinemaOverrides')||'{}');}catch(e){}
-function persistOverrides(){localStorage.setItem('cinemaOverrides',JSON.stringify(OVERRIDES));}
-function applyPatchTo(d,o,flag){ if(!o||o._delete)return; PATCH_FIELDS.forEach(k=>{if(k in o)d[k]=o[k];}); d[flag]=true; d.exact=true; }
-async function loadSharedCorrections(){
-  try{
-    const res=await fetch('corrections.json',{cache:'no-store'});
-    if(res.ok) SHARED=await res.json();
-  }catch(e){ /* z.B. lokal per file:// geöffnet, oder Datei existiert noch nicht */ }
-  // Reihenfolge: erst geteilte (admin-bestätigte) Korrekturen, dann eigene lokale oben drauf
-  DATA.forEach(d=>applyPatchTo(d,SHARED[d.id],'_approved'));
-  DATA.forEach(d=>applyPatchTo(d,OVERRIDES[d.id],'_edited'));
-}
-const isDeleted=d=>!!((OVERRIDES[d.id]&&OVERRIDES[d.id]._delete)||(SHARED[d.id]&&SHARED[d.id]._delete));
-
-/* ---- IndexedDB ---- */
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('imaxPhotos',1);
-  r.onupgradeneeded=e=>{e.target.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true}).createIndex('cinema','cinema',{unique:false});};
-  r.onsuccess=e=>{db=e.target.result;res();};r.onerror=()=>rej();});}
-const ps=m=>db.transaction('photos',m).objectStore('photos');
-const addPhoto=(c,b)=>new Promise((s,j)=>{const r=ps('readwrite').add({cinema:c,blob:b,ts:Date.now()});r.onsuccess=s;r.onerror=j;});
-const delPhoto=i=>new Promise((s,j)=>{const r=ps('readwrite').delete(i);r.onsuccess=s;r.onerror=j;});
-const getPhotos=c=>new Promise((s,j)=>{const o=[];const r=ps('readonly').index('cinema').openCursor(IDBKeyRange.only(c));r.onsuccess=e=>{const k=e.target.result;if(k){o.push({id:k.value.id,blob:k.value.blob});k.continue();}else s(o);};r.onerror=j;});
-const countAll=()=>new Promise((s,j)=>{const m={};const r=ps('readonly').openCursor();r.onsuccess=e=>{const k=e.target.result;if(k){m[k.value.cinema]=(m[k.value.cinema]||0)+1;k.continue();}else s(m);};r.onerror=j;});
-
-/* ---- Facets ---- */
-const facetsEl=document.getElementById('facets');
-const chipCount=c=>DATA.reduce((s,d)=>s+(d.cats.some(x=>c.cats.includes(x))?1:0),0);
-function chipDefs(){
-  let chips=SCOPES[scope].chips.slice();
-  if(scope==='imax'&&detailOn){
-    const i=chips.findIndex(c=>c.key==='190');
-    if(i>=0) chips.splice(i,1,...SCOPES.imax.detail);
-  }
-  return chips;
-}
-function renderChips(){
-  curChips=chipDefs();
-  active.clear(); curChips.forEach(c=>active.add(c.key));   // neue Stufe: alles an
-  facetsEl.innerHTML='';
-  curChips.forEach(c=>{
-    const b=document.createElement('button');b.className='facet on';b.dataset.k=c.key;
-    b.innerHTML=`<span class="sw" style="background:${cv(c.color)}"></span>${c.label}<span class="ct">${chipCount(c)}</span>`;
-    b.onclick=()=>{b.classList.toggle('off');b.classList.toggle('on');active.has(c.key)?active.delete(c.key):active.add(c.key);render();};
-    facetsEl.appendChild(b);
-  });
-}
-document.getElementById('allOn').onclick=()=>{curChips.forEach(c=>active.add(c.key));facetsEl.querySelectorAll('.facet').forEach(b=>{b.classList.add('on');b.classList.remove('off');});render();};
-document.getElementById('allOff').onclick=()=>{active.clear();facetsEl.querySelectorAll('.facet').forEach(b=>{b.classList.remove('on');b.classList.add('off');});render();};
-
-// Umschalter: IMAX -> Premium -> Alle Kinos (einzige Stelle für die grobe Ebene)
-const SCOPEHINT={imax:'',premium:'',cinema:''};
-// Setzt alle sprachabhängigen Labels in FORMATS/FDESC/SCOPES/SCOPEHINT auf die aktuelle Sprache
-function applyFmtLang(){
-  FORMATS.film143.label=t('IMAX 70 mm film','IMAX 70 mm Film');
-  FORMATS.other.label=t('IMAX other','IMAX Sonstige'); FORMATS.other.short=t('Other','Sonstige');
-  FORMATS.classic70.label=t('70 mm (classic, 5-perf)','70 mm (klassisch, 5-Perf)');
-  FORMATS.cinema.label=t('Cinema (general)','Kino (allgemein)'); FORMATS.cinema.short=t('Cinema','Kino');
-  FDESC.classic70=t(
-    '70 mm (classic) — analogue 5-perf film projection (Todd-AO family, ~2.20:1) on a large, sometimes curved screen. NOT IMAX: IMAX 70 mm runs 15 perforations sideways and is nearly square (1.43:1). Classic 70 mm is 5-perf, vertical, wide and panoramic.',
-    '70 mm (klassisch) — analoge 5-Perf-Filmprojektion (Todd-AO-Linie, ~2,20:1) auf großer, teils gekrümmter Leinwand. NICHT IMAX: IMAX-70-mm läuft mit 15 Perforationen quer und ist fast quadratisch (1,43:1). Klassisches 70 mm ist 5-Perf, vertikal, breit-panoramisch.');
-  FDESC.dolby_cinema=t('Dolby Cinema — Dolby Vision laser projection (very high contrast, HDR) plus Dolby Atmos in a purpose-designed auditorium.','Dolby Cinema — Dolby-Vision-Laserprojektion (sehr hoher Kontrast, HDR) plus Dolby Atmos in einem eigens gestalteten Saal.');
-  FDESC.screenx=t('ScreenX (CJ 4DPLEX) — 270° panorama: the image extends onto the left and right side walls.','ScreenX (CJ 4DPLEX) — 270°-Panorama: das Bild wird auf die linke und rechte Seitenwand erweitert.');
-  FDESC.fourdx=t('4DX (CJ 4DPLEX) — motion seats plus effects: wind, water, fog and scent in sync with the film.','4DX (CJ 4DPLEX) — Bewegungssitze plus Effekte: Wind, Wasser, Nebel, Duft synchron zum Film.');
-  FDESC.isense=t('iSense — UCI premium auditorium with a large screen and Dolby Atmos.','iSense — UCI-Premiumsaal mit großer Leinwand und Dolby Atmos.');
-  FDESC.atmos=t('Dolby Atmos — object-based 3D sound with additional ceiling speakers.','Dolby Atmos — objektbasierter 3D-Ton mit zusätzlichen Deckenlautsprechern.');
-  FDESC.dbox=t('D-BOX motion seats — individual seats move in sync with the film (motion like 4DX, but without wind/water/scent).','D-BOX Motion-Seats — einzelne Sitze bewegen sich synchron zum Film (Bewegung wie bei 4DX, jedoch ohne Wind/Wasser/Duft).');
-  FDESC.cinema=t('Regular cinema — location & website from OpenStreetMap. Any premium format it may have is not recorded separately here.','Reguläres Kino — Standort & Website aus OpenStreetMap. Ein evtl. vorhandenes Premium-Format ist hier nicht separat erfasst.');
-  SCOPEHINT.imax=t('IMAX only — worldwide, with screen dimensions.','Nur IMAX — weltweit, mit Leinwandmaßen.');
-  SCOPEHINT.premium=t('IMAX + premium formats (Dolby Cinema, ScreenX, 4DX, iSense, Atmos) — currently Germany.','IMAX + Premium-Formate (Dolby Cinema, ScreenX, 4DX, iSense, Atmos) — derzeit Deutschland.');
-  SCOPEHINT.cinema=t('Plus all remaining cinemas from OpenStreetMap (currently Germany), with website links.','Zusätzlich alle übrigen Kinos aus OpenStreetMap (derzeit Deutschland), mit Website-Link.');
-  SCOPES.imax.chips[0].label=t('70 mm film','70 mm Film');
-  SCOPES.premium.chips[1].label=t('70 mm (classic)','70 mm (klassisch)');
-  SCOPES.cinema.chips[1].label=t('Premium formats','Premium-Formate');
-  SCOPES.cinema.chips[2].label=t('Other cinemas','sonstige Kinos');
-}
-function setScope(s){
-  scope=s;
-  document.querySelectorAll('.modesw button').forEach(b=>b.classList.toggle('active',b.dataset.mode===s));
-  const mh=document.getElementById('modehint'); if(mh)mh.textContent=SCOPEHINT[s]||'';
-  document.getElementById('detailWrap').style.display=s==='imax'?'':'none';
-  renderChips();
-  render();
-}
-document.querySelectorAll('.modesw button').forEach(b=>b.onclick=()=>setScope(b.dataset.mode));
-document.getElementById('detailToggle').addEventListener('change',e=>{detailOn=e.target.checked;renderChips();render();});
-
-/* ---- Controls ---- */
-const qEl=document.getElementById('q'),f70=document.getElementById('film70'),
-  fcom=document.getElementById('commercial'),sortEl=document.getElementById('sort'),
-  cpl=document.getElementById('coupled'),regionEl=document.getElementById('region'),
-  countryEl=document.getElementById('country');
-// Tippen in der Suche verlässt den Umkreis-Modus und filtert wieder normal
-qEl.addEventListener('input',()=>{ if(nearAnchor||nearError){nearAnchor=null;nearError='';clearNearMarker();} render(); });
-[f70,fcom,sortEl].forEach(e=>e.addEventListener('input',render));
-// Enter / „Suchen“: den eingegebenen Ort geokodieren, dorthin fliegen und
-// die Kinos der Umgebung (nach Stadt gruppiert) zeigen — immer, nicht nur bei 0 Treffern
-qEl.addEventListener('keydown',e=>{
-  if(e.key!=='Enter') return;
-  e.preventDefault();
-  if(qEl.value.trim()) searchNearest(qEl.value);
-});
-cpl.addEventListener('change',()=>{coupled=cpl.checked;render();});
-
-// Region- und Länder-Dropdowns füllen
-[...new Set(DATA.map(d=>d.reg))].sort((a,b)=>a.localeCompare(b,'de'))
-  .forEach(r=>regionEl.add(new Option(r,r)));
-function fillCountries(){
-  const reg=regionEl.value, cur=countryEl.value;
-  const cnt={};DATA.filter(d=>!reg||d.reg===reg).forEach(d=>cnt[d.co]=(cnt[d.co]||0)+1);
-  countryEl.innerHTML=`<option value="">${t('all countries','alle Länder')}</option>`;
-  Object.keys(cnt).sort((a,b)=>trCo(a).localeCompare(trCo(b),LANG))
-    .forEach(c=>countryEl.add(new Option(`${trCo(c)} (${cnt[c]})`,c)));
-  countryEl.value=[...countryEl.options].some(o=>o.value===cur)?cur:'';
-}
-fillCountries();
-regionEl.addEventListener('change',()=>{fillCountries();render();zoomToFilter();});
-countryEl.addEventListener('change',()=>{render();zoomToFilter();});
-function zoomToFilter(){
-  if(!map||!lastBase.length)return;
-  if(!regionEl.value&&!countryEl.value){map.flyTo([25,5],2,{duration:.6});return;}
-  const b=L.latLngBounds(lastBase.map(d=>[d.lat,d.lng]));
-  if(b.isValid())map.flyToBounds(b,{padding:[40,40],maxZoom:11,duration:.6});
-}
-
-/* ---- Umkreissuche: wenn die Textsuche nichts findet, den Ort geokodieren
-       und die nächstgelegenen Kinos nach Entfernung zeigen ---- */
-let nearAnchor=null;   // {lat,lng,label} — aktiver Suchort
-let nearError='';      // gesuchter Ort, der nicht gefunden wurde
-let nearBusy=false;
-const NEAR_MAX=60;
-function distKm(aLat,aLng,bLat,bLng){
-  const R=6371,toR=x=>x*Math.PI/180;
-  const dLa=toR(bLat-aLat),dLo=toR(bLng-aLng);
-  const s=Math.sin(dLa/2)**2+Math.cos(toR(aLat))*Math.cos(toR(bLat))*Math.sin(dLo/2)**2;
-  return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
-}
-const fmtDist=km=> km<1?Math.round(km*1000)+' m' : km<10?km.toFixed(1)+' km' : Math.round(km)+' km';
-async function geocodePlace(q){
-  const url='https://geocoding-api.open-meteo.com/v1/search?count=1&language='+LANG+'&format=json&name='+encodeURIComponent(q);
-  const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
-  const j=await r.json();
-  if(!j.results||!j.results.length) return null;
-  const g=j.results[0];
-  return {lat:g.latitude,lng:g.longitude,label:[g.name,g.admin1,g.country].filter(Boolean).join(', ')};
-}
-async function searchNearest(q){
-  q=(q||'').trim(); if(!q||nearBusy) return;
-  nearBusy=true; nearError=''; setCountBusy(t('Searching for “'+q+'” …','Suche Ort „'+q+'“ …'));
-  try{
-    const geo=await geocodePlace(q);
-    if(!geo){ nearAnchor=null; nearError=q; nearBusy=false; render(); return; }
-    nearAnchor=geo; nearBusy=false; render();
-    placeNearMarker(geo); fitNear();
-  }catch(e){ nearAnchor=null; nearError=q; nearBusy=false; render(); }
-}
-function clearNear(){ nearAnchor=null; nearError=''; qEl.value=''; clearNearMarker(); render(); }
-function setCountBusy(t){ const el=document.getElementById('count'); if(el)el.textContent=t; }
-let nearMarker=null;
-function clearNearMarker(){ if(nearMarker&&map){try{map.removeLayer(nearMarker);}catch(e){}} nearMarker=null; }
-function placeNearMarker(a){
-  if(!map)return; clearNearMarker();
-  try{
-    nearMarker=L.circleMarker([a.lat,a.lng],{renderer:dotRenderer,radius:9,weight:3,
-      color:cv('--accent'),fillColor:cv('--accent'),fillOpacity:.22}).addTo(map);
-    nearMarker.bindPopup('<div class="pp"><div class="nm">'+esc(a.label)+'</div><div class="mt">'+t('Search location','Suchort')+'</div></div>');
-  }catch(e){}
-}
-function fitNear(){
-  if(!map||!nearAnchor)return;
-  // direkt zur gesuchten Stadt fliegen (das ist explizit gewünscht)
-  try{ map.flyTo([nearAnchor.lat,nearAnchor.lng], 12, {duration:.7}); }catch(e){}
-}
-
-/* ---- Filter ---- */
-function baseFiltered(){
-  const terms=norm(qEl.value).split(/\s+/).filter(Boolean);
-  const allowed=new Set();
-  curChips.forEach(c=>{if(active.has(c.key))c.cats.forEach(x=>allowed.add(x));});
-  // Umkreis-Modus: Textsuche fand nichts, Ort ist geokodiert → nächste Kinos
-  // (Format-/70mm-/kommerziell-Filter bleiben aktiv; Region/Land werden ignoriert,
-  //  damit wirklich die nächstgelegenen Säle erscheinen — auch grenzübergreifend)
-  if(nearAnchor){
-    let arr=DATA.filter(d=>!isDeleted(d))
-      .filter(d=>d.cats.some(c=>allowed.has(c)))
-      .filter(d=>!f70.checked||d.film)
-      .filter(d=>!fcom.checked||d.com);
-    arr.forEach(d=>d._dist=distKm(nearAnchor.lat,nearAnchor.lng,d.lat,d.lng));
-    arr.sort((a,b)=>a._dist-b._dist);
-    return arr.slice(0,NEAR_MAX);
-  }
-  let arr=DATA.filter(d=>!isDeleted(d))
-    .filter(d=>d.cats.some(c=>allowed.has(c)))
-    .filter(d=>!regionEl.value||d.reg===regionEl.value)
-    .filter(d=>!countryEl.value||d.co===countryEl.value)
-    .filter(d=>!f70.checked||d.film)
-    .filter(d=>!fcom.checked||d.com)
-    .filter(d=>{if(!terms.length)return true;const h=norm([d.n,d.ci,d.st,d.co,d.reg,CO_EN[d.co]||'',REG_EN[d.reg]||''].join(' '));return terms.every(t=>h.includes(t));});
-  const k=sortEl.value;
-  arr.sort((a,b)=>{
-    let va,vb;
-    if(k==='area'){va=area(b);vb=area(a);} // desc
-    else if(k==='ar'){va=norm(FORMATS[a.cat].ar);vb=norm(FORMATS[b.cat].ar);}
-    else {va=norm(a[k]);vb=norm(b[k]);}
-    if(va<vb)return -1;if(va>vb)return 1;return norm(a.n)<norm(b.n)?-1:1;
-  });
-  return arr;
-}
-function inBounds(arr){
-  if(nearAnchor)return arr;   // Umkreis: immer alle nächsten zeigen, nicht am Ausschnitt filtern
-  if(!coupled||!map)return arr;
-  const b=map.getBounds();
-  return arr.filter(d=>b.contains([d.lat,d.lng]));
-}
-function hl(t,terms){let s=esc(t);terms.forEach(x=>{if(!x)return;s=s.replace(new RegExp('('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');});return s;}
-
-/* ---- Render ---- */
-let lastBase=[];
-function render(){ lastBase=baseFiltered(); drawMarkers(lastBase); renderList(); }
-function rowHtml(d,terms,near,grouped){
-  const id=d.id,n=photoCounts[id]||0;
-  const badges=d.cats.map(c=>`<span><span class="sw" style="background:${catColor(c)}"></span>${FORMATS[c]?FORMATS[c].short:c}</span>`).join('');
-  // im Stadt-gruppierten Umkreis-Modus steht die Stadt schon in der Überschrift
-  const loc = grouped ? (d.st?esc(d.st):'') : `${hl(d.ci,terms)}${d.st?', '+esc(d.st):''} — ${hl(trCo(d.co),terms)}`;
-  return `<div class="row" data-id="${esc(id)}" data-key="${esc(id)}">
-      <div class="name">${hl(d.n,terms)}${d._edited?`<span class="edited" title="${t('locally edited','lokal bearbeitet')}">✎</span>`:''}</div>
-      ${loc?`<div class="loc">${loc}</div>`:''}
-      <div class="meta">
-        ${near&&d._dist!=null?`<span class="ndist">≈ ${fmtDist(d._dist)}</span>`:''}
-        ${badges}
-        ${d.film?'<span class="seventy">70 mm</span>':''}
-        ${n?`<span>${n} ${n>1?t('photos','Fotos'):t('photo','Foto')}</span>`:''}
+  <!-- Advanced Filters Modal -->
+  <div class="modal-overlay" id="filterModal" role="dialog" aria-modal="true" aria-labelledby="filterTitle" aria-hidden="true">
+    <div class="modal-backdrop" id="filterBackdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2 id="filterTitle">Erweiterte Filter</h2>
+        <button class="insp-close" id="filterClose" type="button" aria-label="Schließen">&times;</button>
       </div>
-    </div>`;
-}
-function renderList(){
-  const base=lastBase;
-  const vis=inBounds(base);
-  const terms=norm(qEl.value).split(/\s+/).filter(Boolean);
-  const near=!!nearAnchor, q=qEl.value.trim();
-  if(!nearBusy){
-    const nCities=new Set(vis.map(d=>d.ci+'|'+d.co)).size;
-    document.getElementById('count').textContent =
-      near ? t(`Around “${nearAnchor.label}” · ${vis.length} cinemas in ${nCities} cities`,
-               `Umgebung von „${nearAnchor.label}“ · ${vis.length} Kinos in ${nCities} Städten`)
-           : (coupled&&map? t(`${vis.length} in map view · `,`${vis.length} im Kartenausschnitt · `) : '')
-             + t(`${base.length} results (of ${DATA.length})`,`${base.length} Treffer (von ${DATA.length})`);
-  }
-  let html;
-  if(near){
-    // nach Stadt gruppieren, Städte nach Entfernung des nächsten Kinos sortiert
-    const groups=new Map();
-    vis.forEach(d=>{
-      const key=d.ci+'|'+d.co;
-      if(!groups.has(key)) groups.set(key,{ci:d.ci,co:d.co,dist:d._dist,items:[]});
-      const g=groups.get(key); g.items.push(d); if(d._dist<g.dist)g.dist=d._dist;
-    });
-    const body=[...groups.values()].sort((a,b)=>a.dist-b.dist).map(g=>{
-      const nn=g.items.length;
-      const kino=nn>1?t('cinemas','Kinos'):t('cinema','Kino');
-      const head=`<div class="citehead"><span class="cname">${esc(g.ci)}</span>`+
-        `<span class="cmeta">${esc(trCo(g.co))} · ≈ ${fmtDist(g.dist)} · ${nn} ${kino}</span></div>`;
-      return head+g.items.map(d=>rowHtml(d,terms,near,true)).join('');
-    }).join('');
-    const note=`<div class="nearnote">${t('Around','Umgebung von')} <b>${esc(nearAnchor.label)}</b> — ${t('sorted by distance','nach Entfernung sortiert')}.<button class="txtbtn" id="nearClear">${t('reset','zurücksetzen')}</button></div>`;
-    html=note+body;
-  }else if(vis.length){
-    html=vis.map(d=>rowHtml(d,terms,near,false)).join('');
-  }else if(nearError){
-    html=`<div class="empty" style="padding:30px 22px">${t('Location','Ort')} „${esc(nearError)}“ ${t('not found. Please check the spelling.','nicht gefunden. Bitte Schreibweise prüfen.')}<button class="txtbtn" id="nearClear" style="display:block;margin-top:10px">${t('reset','zurücksetzen')}</button></div>`;
-  }else if(q && base.length===0){
-    html=`<div class="empty" style="padding:30px 22px">${t('No direct matches for','Keine direkten Treffer für')} „${esc(q)}“.<button class="addbtn" id="nearGo" style="display:block;margin-top:14px">${t('Show cinemas nearby','Kinos in der Nähe zeigen')}</button></div>`;
-  }else{
-    html=`<div class="empty" style="padding:30px 22px">${t('No auditoriums in the current view. Zoom the map out or turn off “couple to map”.','Keine Säle im aktuellen Ausschnitt. Karte herauszoomen oder „an Karte koppeln“ abschalten.')}</div>`;
-  }
-  rowsEl.innerHTML=html;
-}
-const rowsEl=document.getElementById('rows');
-rowsEl.addEventListener('click',e=>{
-  if(e.target.closest('#nearGo')){ searchNearest(qEl.value); return; }
-  if(e.target.closest('#nearClear')){ clearNear(); return; }
-  const r=e.target.closest('.row');if(r)openDetail(r.dataset.key);
-});
-rowsEl.addEventListener('mouseover',e=>{const r=e.target.closest('.row');if(r)highlightMarker(r.dataset.id,true);});
-rowsEl.addEventListener('mouseout',e=>{const r=e.target.closest('.row');if(r)highlightMarker(r.dataset.id,false);});
-
-/* ---- Map ---- */
-let map,cluster,markerById={},dataById={},dotRenderer=null;
-DATA.forEach(d=>dataById[d.id]=d);
-function initMap(){
-  // Fallback-Ansicht (Deutschland), falls kein Standort freigegeben wird — nicht die ganze Weltkarte
-  map=L.map('map',{worldCopyJump:true,zoomControl:true,
-    zoomSnap:0,               // kontinuierlicher, fraktionaler Zoom (nicht in ganze Stufen einrasten)
-    zoomDelta:0.5,            // +/- Buttons & Tastatur in feineren Schritten
-    wheelPxPerZoomLevel:140,  // Mausrad/Trackpad weniger sprunghaft -> smoother
-    wheelDebounceTime:18,
-    zoomAnimation:true}).setView([51.163,10.45],6);
-  map.createPane('dots');map.getPane('dots').style.zIndex=650;
-  dotRenderer=L.svg({pane:'dots'});
-  setTiles();
-  // Kein Clustering: jedes Kino ist ein eigener Punkt, nie eine Zahl.
-  cluster=L.layerGroup();
-  map.addLayer(cluster);
-  let t;map.on('moveend',()=>{if(coupled){clearTimeout(t);t=setTimeout(renderList,120);}});
-  map.on('click',e=>{ if(!pickMode)return; pickMode=false;
-    const la=e.latlng.lat.toFixed(5),ln=e.latlng.lng.toFixed(5);
-    const eLat=document.getElementById('e_lat'),eLng=document.getElementById('e_lng');
-    if(eLat&&eLng){eLat.value=la;eLng.value=ln;}
-    const ph=document.getElementById('e_pickhint'); if(ph)ph.textContent=t('Location set: '+la+', '+ln+' — now “Save”.','Standort gesetzt: '+la+', '+ln+' — jetzt „Speichern".');
-  });
-  drawMarkers(lastBase.length?lastBase:baseFiltered());
-  locateUser();
-}
-// Karte am Standort der Person starten (~50 km Radius). Zweistufig:
-// 1) präziser Standort per Geolocation (mit Erlaubnis) -> ~50 km Radius
-// 2) sonst grobe Ortung per IP (ohne Erlaubnis, Land/Stadt) -> etwas weiter
-// 3) sonst bleibt die Deutschland-Fallback-Ansicht
-let didLocate=false;
-function goTo(la,ln,edgeM){
-  if(didLocate||!map||!isFinite(la)||!isFinite(ln))return;
-  didLocate=true;
-  try{ map.fitBounds(L.latLng(la,ln).toBounds(edgeM),{maxZoom:12,animate:true,duration:.8}); }catch(e){}
-}
-function ipFallback(){
-  if(didLocate)return;
-  fetch('https://ipapi.co/json/').then(r=>r.ok?r.json():null).then(j=>{
-    if(j) goTo(parseFloat(j.latitude),parseFloat(j.longitude),150000);   // IP ist gröber -> ~75 km Radius
-  }).catch(()=>{});
-}
-function locateUser(){
-  if(didLocate||!map)return;
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      pos=>goTo(pos.coords.latitude,pos.coords.longitude,100000),   // 100 km Kante = ~50 km Radius
-      ()=>ipFallback(),                                             // abgelehnt/Timeout -> IP-Ortung
-      {enableHighAccuracy:false,timeout:9000,maximumAge:600000}
-    );
-  } else ipFallback();
-}
-// Karte folgt dem Theme: Hell = OpenStreetMap, Dunkel = Voyager (invertiert -> farbig & dunkel)
-const MAPSTYLES={
-  light:{url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', sub:'abc', max:19, attr:'OpenStreetMap'},
-  dark: {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', sub:'abcd', max:20, attr:'OpenStreetMap, CARTO', filter:'invert(1) hue-rotate(180deg) brightness(.92) contrast(.95)'},
-};
-let tileLayer=null;
-function setTiles(){
-  const s = MAPSTYLES[document.documentElement.dataset.theme] || MAPSTYLES.light;
-  if(tileLayer) map.removeLayer(tileLayer);
-  tileLayer=L.tileLayer(s.url, {maxZoom:s.max, subdomains:s.sub, attribution:'&copy; '+s.attr}).addTo(map);
-  map.getPane('tilePane').style.filter = s.filter || '';
-}
-function drawMarkers(arr){
-  if(!map)return;
-  cluster.clearLayers();markerById={};
-  // Kinos auf identischen (nur stadtgenauen) Koordinaten leicht auffächern, damit sie
-  // als einzelne, klickbare Kreise sichtbar werden statt exakt übereinander zu liegen.
-  const groups={};
-  arr.forEach(d=>{const k=d.lat.toFixed(5)+','+d.lng.toFixed(5);(groups[k]=groups[k]||[]).push(d);});
-  const off={};
-  Object.values(groups).forEach(g=>{ if(g.length<2)return;
-    const R=0.00018; // ~20 m
-    g.forEach((d,i)=>{const a=2*Math.PI*i/g.length;
-      off[d.id]=[R*Math.cos(a), R*Math.sin(a)/Math.max(.2,Math.cos(d.lat*Math.PI/180))];});
-  });
-  const ms=arr.map(d=>{
-    const id=d.id,n=photoCounts[id]||0;
-    const o=off[id], lat=d.lat+(o?o[0]:0), lng=d.lng+(o?o[1]:0);
-    const rad=d.cat==='film143'?12:(d.cat==='cinema'?10:11);
-    const m=L.circleMarker([lat,lng],{renderer:dotRenderer,radius:rad,weight:2,color:cv('--paper'),fillColor:catColor(d.cat),fillOpacity:.95});
-    m._key=id;m._base=rad;
-    m.bindPopup(`<div class="pp"><div class="nm">${esc(d.n)}</div>
-      <div class="mt">${esc(d.ci)}${d.st?', '+esc(d.st):''}, ${esc(trCo(d.co))}</div>
-      <div class="mt">${d.cats.map(c=>FORMATS[c]?FORMATS[c].label:c).join(' · ')}${d.film?' · 70 mm':''}</div>
-      <div class="mt">${dimText(d).main!=='—'?dimText(d).main+' m':''}${n?(dimText(d).main!=='—'?' · ':'')+n+' '+(n>1?t('photos','Fotos'):t('photo','Foto')):''}</div></div>`);
-    m.on('click',()=>openDetail(id));
-    markerById[id]=m;
-    return m;
-  });
-  ms.forEach(m=>cluster.addLayer(m));
-}
-function highlightMarker(id,on){
-  const m=markerById[id];if(!m)return;
-  m.setStyle({radius:on?m._base+4:m._base,weight:on?2.6:1.8,color:on?cv('--accent'):cv('--paper')});
-  if(on&&m._map)m.bringToFront();
-}
-
-/* ---- Detail (Panel rechts) ---- */
-const sidepanel=document.getElementById('sidepanel');
-const dtin=document.getElementById('sidein');
-document.getElementById('sidex').onclick=closeDetail;
-function closeDetail(){sidepanel.classList.remove('open');}
-const PRIO=c=>{const o=['film143','laser143','dome','gtxt190','cola190','xenon190','other190','other','classic70','dolby_cinema','screenx','fourdx','isense','atmos','dbox','cinema'];const i=o.indexOf(c);return i<0?99:i;};
-function openDetail(key){
-  const d=dataById[key];if(!d){console.warn('openDetail: kein Eintrag für',key);return;}
-  try{
-  const f=FORMATS[d.cat],id=d.id;
-  const imf=d.formats.find(ff=>IMAXCATS.has(ff.cat)&&ff.w);
-  const graphic=imf
-    ? `<div class="dt-svg">${screenGraphic(imf)}</div><div class="dt-cap">${t('Screen to scale — figure = 1.80 m','Leinwand maßstabsgetreu — Figur = 1,80 m')} · <button class="editlink" style="margin:0;font-size:10.5px" onclick="openCompare('${d.id}')">${t('compare screen','Leinwand vergleichen')}</button></div>`
-    : (FDESC[d.cat]?`<div class="dt-svg" style="font-size:13.5px;line-height:1.6">${esc(FDESC[d.cat])}</div>`:'');
-  const fmtRows=d.formats.slice().sort((a,b)=>PRIO(a.cat)-PRIO(b.cat)).map(ff=>{
-    const lab=FORMATS[ff.cat]?FORMATS[ff.cat].label:ff.cat;
-    let det='';
-    if(IMAXCATS.has(ff.cat)){
-      if(ff.ar) det+=' · '+ff.ar;
-      if(ff.cat==='dome'&&ff.w) det+=' · Ø '+ff.w+' m';
-      else if(ff.w&&ff.h) det+=' · '+ff.w+'×'+ff.h+' m';
-    }
-    if(ff.note) det+=' · '+esc(ff.note);
-    const sr=ff.srcurl?`<a href="${esc(ff.srcurl)}" target="_blank" rel="noopener">${esc(ff.src)} ↗</a>`:esc(ff.src||'');
-    return `<tr><th><span class="sw" style="background:${catColor(ff.cat)};display:inline-block;width:9px;height:9px;border-radius:1px;margin-right:6px"></span>${esc(lab)}<span class="muted">${det}</span></th><td>${sr}</td></tr>`;
-  }).join('');
-  const kicker0 = d.formats.length>1 ? d.formats.length+' '+t('formats','Formate') : esc(f.label);
-  const kickerFlags = (d.film?' · '+t('70 mm film','70-mm-Film'):'')
-    + (d._edited?' · '+t('locally changed (suggestion pending)','lokal geändert (Vorschlag ausstehend)')
-       : (d._approved?' · '+t('corrected','korrigiert'):''));
-  dtin.innerHTML=`
-    <div class="dt-kicker">${kicker0}${kickerFlags}<button class="editlink" onclick="openCompare('${d.id}')">${t('compare','vergleichen')}</button><button class="editlink" onclick="startEdit('${d.id}')">${t('edit','bearbeiten')}</button><button class="editlink" onclick="openReportForm('${d.id}')">${t('report','melden')}</button></div>
-    <div class="dt-name">${esc(d.n)}</div>
-    <div class="dt-loc">${esc(d.ci)}${d.st?', '+esc(d.st):''} — ${esc(trCo(d.co))} · ${esc(trReg(d.reg))}</div>
-    ${d.url?`<a class="dt-web" href="${esc(d.url)}" target="_blank" rel="noopener">${t('Cinema website','Website des Kinos')} ↗</a>`:''}
-    ${graphic}
-    <div class="sectit">${t('Formats &amp; sources','Formate &amp; Quellen')}</div>
-    <table class="specs">${fmtRows}</table>
-    ${(d.halls&&d.halls.length)?`<div class="sectit">${t('Auditoriums','Säle')}</div>${hallsTable(d,imf)}`:''}
-    <div class="sectit">${t('More','Weiteres')}</div>
-    <table class="specs">
-      <tr><th>${t('Commercial films','Kommerzielle Filme')}</th><td>${d.com?t('yes','ja'):t('no','nein')}</td></tr>
-      <tr><th>${t('Location','Standort')}</th><td>${d.lat.toFixed(3)}, ${d.lng.toFixed(3)}${d.exact===false?' ('+t('approx.','genähert')+')':''}</td></tr>
-    </table>
-    ${(d.rce||d.pdf)?`<div class="sectit">${t('Events & rental','Event & Vermietung')}</div>
-      <div class="evbox">
-        ${d.pdf?`<a class="evlink" href="${esc(d.pdf)}" target="_blank" rel="noopener">${t('📄 Event data sheet (PDF) — auditoriums, screen sizes, seats','📄 Event-Datenblatt (PDF) — Säle, Leinwandmaße, Sitze')} ↗</a>`:''}
-        ${d.rce?`<a class="evlink" href="${esc(d.rce)}" target="_blank" rel="noopener">${t('Location details at red-carpet-event.de','Location-Details bei red-carpet-event.de')} ↗</a>`:''}
-        ${d.pdf?`<button class="ghost" style="margin-top:6px" onclick="showPdf(this,'${esc(d.pdf)}')">${t('View data sheet here','Datenblatt hier ansehen')}</button>`:''}
-        ${rcePhotoGrid(d)}
-      </div>`:''}
-    <div class="sectit">${t('Your own photos','Eigene Fotos')}</div>
-    <div class="pgrid" id="pgrid"></div>
-    <label class="addbtn">${t('Add photo(s)','Foto(s) hinzufügen')}<input type="file" id="pfile" accept="image/*" multiple hidden></label>
-    <div class="hint">${t('Stored locally in this browser (IndexedDB) — no upload. Click the image = large, ✕ = delete.','Lokal in diesem Browser gespeichert (IndexedDB) — kein Upload. Klick aufs Bild = groß, ✕ = löschen.')}</div>`;
-  sidepanel.classList.add('open'); sidepanel.scrollTop=0;
-  curId=id;fillPhotos();
-  if(map && isFinite(d.lat)&&isFinite(d.lng)){ try{
-    const ll=[d.lat,d.lng];
-    if(!map.getBounds().pad(-0.15).contains(ll))   // nur springen, wenn außerhalb des Ausschnitts
-      map.flyTo(ll, Math.max(map.getZoom()||2,6), {duration:.5});
-  }catch(e){console.warn('flyTo übersprungen',e);} }
-  document.getElementById('pfile').onchange=async e=>{
-    for(const file of [...e.target.files]){try{await addPhoto(curId,file);}catch(err){alert('Fehler: '+err);}}
-    e.target.value='';photoCounts=await countAll();fillPhotos();
-  };
-  }catch(err){console.error('openDetail-Fehler:',err);
-    if(dtin) dtin.innerHTML='<div class="dt-kicker" style="color:var(--accent)">'+t('Display error','Anzeige-Fehler')+'</div><div class="hint">'+esc((err&&err.message)||String(err))+'</div>';
-    sidepanel.classList.add('open');}
-}
-let curId=null,urls=[];
-function revoke(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];}
-async function fillPhotos(){
-  const g=document.getElementById('pgrid');if(!g)return;revoke();
-  let ph=[];try{ph=await getPhotos(curId);}catch(e){}
-  g.innerHTML=ph.length?'':`<div class="empty">${t('No photos yet.','Noch keine Fotos.')}</div>`;
-  ph.forEach(p=>{const u=URL.createObjectURL(p.blob);urls.push(u);
-    const el=document.createElement('div');el.className='thumb';
-    el.innerHTML=`<img src="${u}"><button class="del" title="${t('Delete','Löschen')}">✕</button>`;
-    el.querySelector('img').onclick=()=>window.open(u,'_blank');
-    el.querySelector('.del').onclick=async()=>{await delPhoto(p.id);photoCounts=await countAll();fillPhotos();render();};
-    g.appendChild(el);});
-}
-
-/* ---- Bearbeiten ---- */
-const ev=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
-window.startEdit=function(id){
-  const d=dataById[id];if(!d||!dtin)return; editingId=id;
-  dtin.innerHTML=`
-    <div class="dt-kicker">${t('Suggest a change','Änderung vorschlagen')}</div>
-    <div class="dt-name" style="font-size:21px">${esc(d.n)}</div>
-    <div class="hint">${t('Submitted as a suggestion and reviewed by hand. Until then only you see this preview.','Wird als Vorschlag eingereicht und von Hand geprüft. Bis dahin siehst nur du hier die Vorschau.')}</div>
-    <div class="editform">
-      <label>Name<input id="e_n" value="${esc(d.n)}"></label>
-      <label>${t('City','Stadt')}<input id="e_ci" value="${esc(d.ci)}"></label>
-      <label>${t('Country','Land')}<input id="e_co" value="${esc(d.co)}"></label>
-      <label>${t('Website (URL)','Website (URL)')}<input id="e_url" value="${esc(d.url||'')}"></label>
-      <label>${t('Note','Notiz')}<input id="e_note" value="${esc(d.note||'')}"></label>
-      <div class="erow">
-        <label>${t('Latitude (lat)','Breite (lat)')}<input id="e_lat" value="${d.lat}"></label>
-        <label>${t('Longitude (lng)','Länge (lng)')}<input id="e_lng" value="${d.lng}"></label>
+      <div class="modal-body" id="filterBody"></div>
+      <div class="modal-foot">
+        <button class="btn" id="filterResetBtn" type="button">Zurücksetzen</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="filterApplyBtn" type="button">Übernehmen</button>
       </div>
-      <button class="ghost" id="e_pick" type="button">${t('📍 Click the location on the map','📍 Standort auf der Karte anklicken')}</button>
-      <div class="hint" id="e_pickhint">${t('Press the button, then click the map — the coordinates are taken over.','Button drücken, dann auf die Karte klicken — die Koordinaten werden übernommen.')}</div>
-      <div class="erow"><button class="addbtn" id="e_save" type="button">${t('Suggest','Vorschlagen')}</button>
-        <button class="ghost" id="e_cancel" type="button">${t('Cancel','Abbrechen')}</button></div>
-      <div class="hint" id="e_status"></div>
-      <div class="erow"><button class="ghost" id="e_reset" type="button">${t('Reset my local change','Eigene lokale Änderung zurücksetzen')}</button>
-        <button class="ghost danger" id="e_del" type="button">${t('Hide for me','Bei mir ausblenden')}</button></div>
-    </div>`;
-  sidepanel.classList.add('open');
-  document.getElementById('e_pick').onclick=()=>{pickMode=true;
-    document.getElementById('e_pickhint').textContent=t('Now click the map …','Klicke jetzt auf die Karte …');
-    if(innerWidth<=880){document.body.classList.add('showmap');viewBtn.textContent=t('List','Liste');if(map)map.invalidateSize();}};
-  document.getElementById('e_cancel').onclick=()=>{pickMode=false;openDetail(id);};
-  document.getElementById('e_save').onclick=async()=>{
-    const patch={n:ev('e_n'),ci:ev('e_ci'),co:ev('e_co'),url:ev('e_url'),note:ev('e_note'),
-      lat:parseFloat(ev('e_lat')),lng:parseFloat(ev('e_lng'))};
-    const btn=document.getElementById('e_save'), status=document.getElementById('e_status');
-    if(!window.CINEMA_WORKER_BASE){
-      saveOverride(d,patch); pickMode=false; openDetail(id);
-      alert(t('Note: the reporting function is not set up (config.js) — the change is only visible in this browser and was not submitted.','Hinweis: Meldefunktion ist nicht eingerichtet (config.js) — die Änderung ist nur in diesem Browser sichtbar und wurde nicht übermittelt.'));
-      return;
-    }
-    btn.disabled=true; status.textContent=t('Sending …','Wird gesendet …');
-    try{
-      const original={n:d.n,ci:d.ci,co:d.co,url:d.url||'',note:d.note||'',lat:d.lat,lng:d.lng};
-      const res=await fetch(window.CINEMA_WORKER_BASE.replace(/\/$/,'')+'/suggest',{method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({id,cinema:d.n,city:d.ci,original,patch})});
-      if(!res.ok) throw new Error('HTTP '+res.status);
-      saveOverride(d,patch); pickMode=false; openDetail(id);
-    }catch(e){ status.textContent=t('Sending failed: ','Senden fehlgeschlagen: ')+e.message; btn.disabled=false; }
-  };
-  document.getElementById('e_reset').onclick=()=>{ if(!confirm(t('Discard your local change to this entry?','Deine eigene lokale Änderung an diesem Eintrag verwerfen?')))return;
-    delete OVERRIDES[id]; persistOverrides(); location.reload(); };
-  document.getElementById('e_del').onclick=()=>{ if(!confirm(t('Hide this entry only for you (locally)?','Diesen Eintrag nur bei dir (lokal) ausblenden?')))return;
-    OVERRIDES[id]={_delete:true}; persistOverrides(); pickMode=false; closeDetail(); render(); };
-};
-
-/* ---- Fehler melden (öffentlich, geht als GitHub Issue über den Cloudflare Worker) ---- */
-window.openReportForm=function(id){
-  const d = id ? dataById[id] : null;
-  dtin.innerHTML = `
-    <div class="dt-kicker">${t('Report a cinema','Kino melden')}</div>
-    <div class="dt-name" style="font-size:21px">${t('Is a cinema missing or something wrong?','Fehlt ein Kino oder stimmt etwas nicht?')}</div>
-    <div class="hint" style="margin-top:6px">${t('A short description is enough — every report is checked by hand before it is applied. No login needed.','Kurze Beschreibung reicht — jede Meldung wird von Hand geprüft, bevor sie übernommen wird. Kein Login nötig.')}</div>
-    <div class="editform">
-      <label>${t('Cinema name','Kino-Name')}<input id="r_n" value="${d?esc(d.n):''}"></label>
-      <label>${t('City','Stadt')}<input id="r_ci" value="${d?esc(d.ci):''}"></label>
-      <label>${t('Type of report','Art der Meldung')}<select id="r_kind">
-        <option value="fehlt">${t('Cinema is completely missing','Kino fehlt komplett')}</option>
-        <option value="standort">${t('Location is wrong','Standort ist falsch')}</option>
-        <option value="format">${t('Format/equipment wrong or missing','Format/Ausstattung falsch oder fehlt')}</option>
-        <option value="sonstiges">${t('Other','Sonstiges')}</option>
-      </select></label>
-      <label>${t('Description','Beschreibung')}<input id="r_msg" placeholder="${t('e.g. which format, which address …','z. B. welches Format, welche Adresse …')}"></label>
-      <label>${t('Contact (optional, for questions)','Kontakt (optional, für Rückfragen)')}<input id="r_contact" placeholder="${t('email','E-Mail')}"></label>
-      <input type="text" id="r_hp" name="website" autocomplete="off" tabindex="-1" aria-hidden="true"
-        style="position:absolute;left:-9999px;width:1px;height:1px">
-      <div class="erow"><button class="addbtn" id="r_send" type="button">${t('Report','Melden')}</button>
-        <button class="ghost" id="r_cancel" type="button">${t('Cancel','Abbrechen')}</button></div>
-      <div class="hint" id="r_status"></div>
-    </div>`;
-  sidepanel.classList.add('open'); sidepanel.scrollTop=0;
-  document.getElementById('r_cancel').onclick=closeDetail;
-  document.getElementById('r_send').onclick=async()=>{
-    const status=document.getElementById('r_status'), btn=document.getElementById('r_send');
-    const base=window.CINEMA_WORKER_BASE;
-    const payload={cinema:ev('r_n'),city:ev('r_ci'),kind:document.getElementById('r_kind').value,
-      message:ev('r_msg'),contact:ev('r_contact'),website:ev('r_hp')};
-    if(!payload.message){status.textContent=t('Please briefly describe what it is about.','Bitte kurz beschreiben, worum es geht.');return;}
-    if(!base){status.textContent=t('Reporting is not set up yet (worker URL missing in config.js).','Meldefunktion ist noch nicht eingerichtet (Worker-URL fehlt in config.js).');return;}
-    btn.disabled=true; status.textContent=t('Sending …','Wird gesendet …');
-    try{
-      const res=await fetch(base.replace(/\/$/,'')+'/report',{method:'POST',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      if(!res.ok) throw new Error('HTTP '+res.status);
-      status.textContent=t('Thanks! Your report was submitted.','Danke! Die Meldung wurde übermittelt.'); btn.style.display='none';
-    }catch(e){ status.textContent=t('Sending failed — please try again later.','Senden fehlgeschlagen — versuch es später nochmal.'); btn.disabled=false; }
-  };
-};
-document.getElementById('reportBtn').onclick=()=>openReportForm();
-
-function saveOverride(d,patch){
-  const o=OVERRIDES[d.id]||{};
-  for(const k in patch){const v=patch[k]; if(v===''||v===null||(typeof v==='number'&&isNaN(v)))continue; o[k]=v;}
-  OVERRIDES[d.id]=o; persistOverrides();
-  Object.assign(d,o); d._edited=true; d.exact=true; render();
-}
-function hallsTable(d,imf){
-  if(!d.halls || !d.halls.length) return '';
-  const hasScreens = d.halls.some(h=>h.screen);
-  const hasFeat = d.halls.some(h=>h.feat);
-  // Dritte Spalte adaptiv: Leinwandmaße, wenn vorhanden — sonst Formate/Ausstattung.
-  const col3 = hasScreens ? t('Screen W×H','Leinwand B×H') : (hasFeat ? t('Formats / equipment','Formate / Ausstattung') : '');
-  const rows=d.halls.map(h=>{
-    const isImax = /imax/i.test(h.name) || /imax|maxximum/i.test(h.feat||'');
-    const c3 = h.screen ? esc(h.screen) : (h.feat ? esc(h.feat) : '—');
-    return `<tr${isImax?' class="imaxrow"':''}><td>${esc(h.name)}</td><td>${h.seats}</td><td>${c3}</td></tr>`;
-  }).join('');
-  let hint='';
-  if(hasScreens){
-    hint = imf
-      ? t(`Screen sizes here = physical area per the event data sheet (incl. frame/masking) — differs from the projected ${esc(imf.ar||'IMAX')} image above (that is the operator's figure).`,
-          `Leinwandmaße hier = physische Fläche laut Event-Datenblatt (inkl. Rahmen/Maskierung) — weicht vom projizierten ${esc(imf.ar||'IMAX')}-Bild oben ab (das ist die Betreiberangabe).`)
-      : t('Screen sizes here = physical area per the event data sheet (incl. frame/masking).','Leinwandmaße hier = physische Fläche laut Event-Datenblatt (inkl. Rahmen/Maskierung).');
-  }
-  return `<table class="hallstbl">
-    <thead><tr><th>${t('Auditorium','Saal')}</th><th>${t('Seats','Sitzplätze')}</th><th>${col3}</th></tr></thead>
-    <tbody>${rows}</tbody>
-    <tfoot><tr><td>${t('Total','Gesamt')} (${d.halls.length} ${t('auditoriums','Säle')})</td><td>${d.hallSeats||''}</td><td></td></tr></tfoot>
-  </table>
-  ${hint?`<div class="hint">${hint}</div>`:''}`;
-}
-function rcePhotoGrid(d){
-  if(!d.rcePhotos || !d.rcePhotos.length) return '';
-  const tiles=d.rcePhotos.map(p=>
-    `<div class="rcethumb" onclick="window.open('${esc(p.url)}','_blank')">
-      <img src="${esc(p.thumb)}" loading="lazy" alt="${esc(p.caption)}">
-      ${p.caption?`<div class="cap">${esc(p.caption)}</div>`:''}
-    </div>`).join('');
-  return `<div class="small" style="margin-top:12px;color:var(--ink2)">${t('Photos (red-carpet-event.de)','Fotos (red-carpet-event.de)')}</div>
-    <div class="rcegrid">${tiles}</div>`;
-}
-window.showPdf=function(btn,url){
-  const f=document.createElement('iframe');
-  f.src=url; f.title=t('Event data sheet','Event-Datenblatt');
-  f.style.cssText='width:100%;height:520px;border:1px solid var(--line2);border-radius:6px;margin-top:10px;background:#fff';
-  btn.replaceWith(f);
-};
-document.getElementById('exportBtn').onclick=()=>{
-  if(!Object.keys(OVERRIDES).length){alert(t('No corrections of your own yet.\\nEdit a cinema (detail → “edit”).','Noch keine eigenen Korrekturen vorhanden.\\nBearbeite ein Kino (Detail → „bearbeiten").'));return;}
-  const blob=new Blob([JSON.stringify(OVERRIDES,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='corrections.json';
-  document.body.appendChild(a);a.click();a.remove();
-};
-
-/* ---- To-scale screen graphic ---- */
-function screenGraphic(d){
-  const W=420,H=210,padL=12,padR=12,padT=10,padB=26,ground=H-padB;
-  const availW=W-padL-padR, availH=ground-padT;
-  const human=1.8;
-  if(d.cat==='dome'&&d.w){
-    const dia=d.w, sc=Math.min(availW/dia, (availH)/(dia/2));
-    const r=dia*sc/2, cx=W/2, cy=ground;
-    const hh=human*sc, hw=Math.max(hh*0.22,3), hx=cx-r+4;
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">
-      <line x1="${padL}" y1="${ground}" x2="${W-padR}" y2="${ground}" stroke="${cv('--line2')}"/>
-      <path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy} Z" fill="${catColor(d.cat)}" fill-opacity=".22" stroke="${catColor(d.cat)}" stroke-width="1.5"/>
-      ${humanPath(hx,ground,hh,hw)}
-      <text x="${cx}" y="${ground+17}" text-anchor="middle" font-family="${cv('--mono')}" font-size="11" fill="${cv('--ink2')}">Ø ${dia} m</text>
-    </svg>`;
-  }
-  const w=d.w,h=d.h;
-  if(!w||!h){
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">
-      <rect x="${padL}" y="${padT}" width="${availW}" height="${availH}" fill="none" stroke="${cv('--line2')}" stroke-dasharray="4 4"/>
-      <text x="${W/2}" y="${H/2}" text-anchor="middle" font-family="${cv('--mono')}" font-size="12" fill="${cv('--ink2')}">${t('no dimensions','keine Maßangabe')}</text></svg>`;
-  }
-  const sc=Math.min(availW/w, availH/Math.max(h,human));
-  const sw=w*sc, sh=h*sc, sx=padL, sy=ground-sh;
-  const hh=human*sc, hw=Math.max(hh*0.22,3), hx=sx+sw+10;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">
-    <line x1="${padL}" y1="${ground}" x2="${W-padR}" y2="${ground}" stroke="${cv('--line2')}"/>
-    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${catColor(d.cat)}" fill-opacity=".18" stroke="${catColor(d.cat)}" stroke-width="1.5"/>
-    ${humanPath(hx,ground,hh,hw)}
-    <text x="${sx+sw/2}" y="${ground+17}" text-anchor="middle" font-family="${cv('--mono')}" font-size="11" fill="${cv('--ink2')}">${w} m</text>
-    <text x="${sx-4}" y="${sy+sh/2}" text-anchor="end" dominant-baseline="middle" font-family="${cv('--mono')}" font-size="11" fill="${cv('--ink2')}" transform="rotate(-90 ${sx-4} ${sy+sh/2})">${h} m</text>
-  </svg>`;
-}
-function humanPath(x,ground,hh,hw){
-  const headR=Math.max(hh*0.08,1.6), bodyTop=ground-hh+headR*2;
-  return `<g fill="${cv('--ink2')}">
-    <circle cx="${x}" cy="${ground-hh+headR}" r="${headR}"/>
-    <rect x="${x-hw/2}" y="${bodyTop}" width="${hw}" height="${ground-bodyTop}" rx="${hw/2}"/>
-  </g>`;
-}
-
-/* ---- Theme ---- */
-const themeBtn=document.getElementById('themeBtn');
-function applyTheme(t){
-  document.documentElement.dataset.theme=t;
-  themeBtn.textContent = t==='dark' ? (LANG==='de'?'Hell':'Light') : (LANG==='de'?'Dunkel':'Dark');
-  localStorage.setItem('imaxTheme',t);
-  // refresh swatch colors + markers
-  document.querySelectorAll('.facet').forEach(b=>{b.querySelector('.sw').style.background=catColor(b.dataset.k);});
-  if(map){setTiles();drawMarkers(lastBase.length?lastBase:baseFiltered());}
-}
-themeBtn.onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-applyTheme(localStorage.getItem('imaxTheme')||'light');
-
-/* ---- Sprache anwenden (Static-DOM + Chips + Re-Render) ---- */
-function setLabelText(label,txt){ if(!label)return;
-  const tn=[...label.childNodes].reverse().find(n=>n.nodeType===3 && n.nodeValue.trim()!=='');
-  if(tn) tn.nodeValue=txt; else label.appendChild(document.createTextNode(txt)); }
-function applyStaticLang(){
-  const id=x=>document.getElementById(x), $=s=>document.querySelector(s);
-  const tag=$('header .tag'); if(tag) tag.innerHTML=t(
-    'Cinema auditoriums by premium format — IMAX worldwide (with screen dimensions), plus <b>Dolby&nbsp;Cinema</b>, <b>ScreenX</b>, <b>4DX</b>, <b>iSense</b> &amp; <b>Dolby&nbsp;Atmos</b> (starting with Germany).',
-    'Kinosäle nach Premium-Format — IMAX weltweit (mit Leinwandmaßen), dazu <b>Dolby&nbsp;Cinema</b>, <b>ScreenX</b>, <b>4DX</b>, <b>iSense</b> &amp; <b>Dolby&nbsp;Atmos</b> (Start: Deutschland).');
-  if(id('viewBtn')) id('viewBtn').textContent=t('Map','Karte');
-  const gl=document.querySelector('a[href="anleitung.html"]'); if(gl){ gl.textContent=t('Guide','Anleitung'); gl.title=t('Guide: add and edit entries, formats, coordinates','Anleitung: Einträge hinzufügen, bearbeiten, Formate, Koordinaten'); }
-  if(id('reportBtn')){ id('reportBtn').textContent=t('Report error','Fehler melden'); id('reportBtn').title=t('Report a missing or incorrect cinema','Ein fehlendes oder falsches Kino melden'); }
-  if(id('exportBtn')){ id('exportBtn').textContent=t('Export','Export'); id('exportBtn').title=t('Save your corrections as corrections.json (for update.py)','Eigene Korrekturen als corrections.json speichern (für update.py)'); }
-  const mb={imax:'IMAX',premium:'Premium',cinema:t('All cinemas','Alle Kinos')};
-  document.querySelectorAll('.modesw button').forEach(b=>{ if(mb[b.dataset.mode]!=null)b.textContent=mb[b.dataset.mode]; });
-  if(id('q')) id('q').placeholder=t('Search: cinema, city, country …','Suche: Kino, Stadt, Land …');
-  const regLbl=id('region')&&id('region').closest('.ctl').querySelector('.lbl'); if(regLbl)regLbl.textContent='Region';
-  const coLbl=id('country')&&id('country').closest('.ctl').querySelector('.lbl'); if(coLbl)coLbl.textContent=t('Country','Land');
-  if(id('region')) [...id('region').options].forEach(o=>{ o.textContent = o.value ? trReg(o.value) : t('all','alle'); });
-  if(id('allOn')) id('allOn').textContent=t('all','alle');
-  if(id('allOff')) id('allOff').textContent=t('none','keine');
-  setLabelText(id('detailWrap'), t(' break down 1.90 tech',' 1.90-Technik aufschlüsseln'));
-  const f70l=id('film70')&&id('film70').closest('label'); if(f70l){ setLabelText(f70l,t(' IMAX 70 mm film',' IMAX 70-mm-Film')); f70l.title=t('Only true IMAX 70 mm film projection (15/70, 1.43:1) — not classic 70 mm','Nur echte IMAX-70-mm-Filmprojektion (15/70, 1.43:1) — nicht klassisches 70 mm'); }
-  setLabelText(id('commercial')&&id('commercial').closest('label'), t(' commercial',' kommerziell'));
-  setLabelText(id('coupled')&&id('coupled').closest('label'), t(' couple to map',' an Karte koppeln'));
-  const sortLbl=id('sort')&&id('sort').closest('.ctl').querySelector('.lbl'); if(sortLbl)sortLbl.textContent=t('Sort','Sortierung');
-  const so={co:t('Country','Land'),n:'Name',ci:t('City','Stadt'),area:t('Screen area','Leinwandfläche'),ar:t('Aspect ratio','Seitenverhältnis')};
-  if(id('sort')) [...id('sort').options].forEach(o=>{ if(so[o.value]!=null)o.textContent=so[o.value]; });
-  if(id('resizer')) id('resizer').title=t('Drag to adjust width','Ziehen, um die Breite anzupassen');
-  if(id('compareBtn')){ id('compareBtn').textContent=t('Compare','Vergleichen'); id('compareBtn').title=t('Compare two screens','Zwei Leinwände vergleichen'); }
-  if(id('cmpKicker')) id('cmpKicker').textContent=t('Cinema Atlas — Scale Comparison','Cinema Atlas — Maßstabsvergleich');
-  if(id('cmpTitle')) id('cmpTitle').textContent=t('Screen Comparison','Leinwandvergleich');
-  if(id('cmpSlotLabelA')) id('cmpSlotLabelA').textContent=t('Cinema A','Kino A');
-  if(id('cmpSlotLabelB')) id('cmpSlotLabelB').textContent=t('Cinema B','Kino B');
-  if(id('cmpSwapBtn')) id('cmpSwapBtn').title=t('Swap cinemas','Kinos tauschen');
-  if(id('cmpPresetsLabel')) id('cmpPresetsLabel').textContent=t('Benchmarks:','Referenzen:');
-  if(id('cmpBtnOverlay')) id('cmpBtnOverlay').textContent=t('Overlay','Überlagerung');
-  if(id('cmpBtnSide')) id('cmpBtnSide').textContent=t('Side by side','Nebeneinander');
-  if(id('cmpGraphicCap')) id('cmpGraphicCap').textContent=t('To scale — figure = 1.80 m. Colors: Cinema A (cyan, solid), Cinema B (crimson, dashed).','Maßstabsgetreu — Figur = 1,80 m. Farben: Kino A (Cyan, durchgezogen), Kino B (Karminrot, gestrichelt).');
-  if(id('cmpShareBtn')) id('cmpShareBtn').textContent=t('Copy link','Link kopieren');
-  if(id('cmpCloseBtn')) id('cmpCloseBtn').textContent=t('Close','Schließen');
-}
-function relabelChips(){
-  facetsEl.querySelectorAll('.facet').forEach(b=>{
-    const c=curChips.find(x=>x.key===b.dataset.k); if(!c)return;
-    b.innerHTML=`<span class="sw" style="background:${cv(c.color)}"></span>${c.label}<span class="ct">${chipCount(c)}</span>`;
-  });
-}
-function setLang(l){
-  LANG = (l==='de')?'de':'en';
-  localStorage.setItem('lang',LANG); document.documentElement.lang=LANG;
-  applyFmtLang(); applyStaticLang();
-  const lb=document.getElementById('langBtn'); if(lb) lb.textContent = LANG==='de'?'EN':'DE';
-  applyTheme(document.documentElement.dataset.theme||'light');   // Theme-Button-Label auffrischen
-  const mh=document.getElementById('modehint'); if(mh) mh.textContent=SCOPEHINT[scope]||'';
-  fillCountries(); relabelChips(); render();
-  if(sidepanel.classList.contains('open') && curId && !editingId){ try{ openDetail(curId); }catch(e){} }
-  if(window.__mobileRelabel) window.__mobileRelabel();
-  if(document.getElementById('compareModal') && document.getElementById('compareModal').style.display !== 'none'){
-    populateCompareSelects(); renderComparePresets(); updateCompare();
-  }
-}
-document.documentElement.lang=LANG;
-applyFmtLang(); applyStaticLang();
-const langBtn=document.getElementById('langBtn');
-langBtn.textContent = LANG==='de'?'EN':'DE';
-langBtn.onclick=()=> setLang(LANG==='de'?'en':'de');
-
-/* ---- Legacy toggle button (hidden on mobile; kept as a reference used by startEdit) ---- */
-const viewBtn=document.getElementById('viewBtn');
-viewBtn.onclick=()=>{document.body.classList.toggle('showmap');if(map)setTimeout(()=>map.invalidateSize(),50);};
-
-/* ---- Seitenleiste per Ziehgriff anpassen ---- */
-(function initResizer(){
-  const listpane=document.getElementById('listpane'), resizer=document.getElementById('resizer');
-  if(!listpane||!resizer) return;
-  const MIN=280, MAX=650;
-  const saved=parseInt(localStorage.getItem('listpaneWidth'),10);
-  if(saved && saved>=MIN && saved<=MAX){ listpane.style.width=saved+'px'; listpane.style.maxWidth='none'; }
-  let dragging=false, raf=null;
-  function apply(x){
-    const rect=listpane.parentElement.getBoundingClientRect();
-    let w=Math.round(x-rect.left);
-    w=Math.max(MIN,Math.min(MAX,w));
-    listpane.style.width=w+'px'; listpane.style.maxWidth='none';
-    if(map){ if(raf)cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>map.invalidateSize()); }
-  }
-  resizer.addEventListener('pointerdown',e=>{
-    if(innerWidth<=820) return; // mobil: kein Resize
-    dragging=true; resizer.classList.add('dragging'); resizer.setPointerCapture(e.pointerId);
-    document.body.style.userSelect='none';
-  });
-  resizer.addEventListener('pointermove',e=>{ if(dragging) apply(e.clientX); });
-  function stop(){
-    if(!dragging) return;
-    dragging=false; resizer.classList.remove('dragging'); document.body.style.userSelect='';
-    localStorage.setItem('listpaneWidth', parseInt(listpane.style.width,10));
-    if(map) setTimeout(()=>map.invalidateSize(),50);
-  }
-  resizer.addEventListener('pointerup',stop);
-  resizer.addEventListener('pointercancel',stop);
-})();
-
-/* ================= Screen Comparison ================= */
-let cmpCinemaA = null;
-let cmpCinemaB = null;
-let cmpViewMode = 'overlay'; // 'overlay' | 'side'
-
-function fmtNum(n, decimals = 1){
-  if(n == null || isNaN(n)) return '—';
-  const s = Number(n).toFixed(decimals);
-  return LANG === 'de' ? s.replace('.', ',') : s;
-}
-
-function getScreenInfo(idOrObj){
-  const d = typeof idOrObj === 'string' ? dataById[idOrObj] : idOrObj;
-  if (!d) return null;
-  let w = d.w, h = d.h, cat = d.cat, ar = d.ar, dp = d.dp || '', fp = d.fp || '';
-  if (d.formats && d.formats.length) {
-    const imf = d.formats.find(ff => IMAXCATS.has(ff.cat) && ff.w) || d.formats.find(ff => ff.w && ff.h) || d.formats[0];
-    if (imf) {
-      if (imf.w) w = imf.w;
-      if (imf.h) h = imf.h;
-      if (imf.cat) cat = imf.cat;
-      if (imf.ar) ar = imf.ar;
-      if (imf.dp) dp = imf.dp;
-      if (imf.fp) fp = imf.fp;
-    }
-  }
-  const isDome = cat === 'dome';
-  const effectiveW = w ? Number(w) : 0;
-  const effectiveH = isDome ? (w ? Number(w) / 2 : 0) : (h ? Number(h) : 0);
-  const area = isDome ? (w ? Math.round(Math.PI * Math.pow(Number(w) / 2, 2) / 2 * 10) / 10 : null) : (w && h ? Math.round(Number(w) * Number(h) * 10) / 10 : null);
-  const diag = (w && h) ? Math.round(Math.sqrt(Math.pow(Number(w), 2) + Math.pow(Number(h), 2)) * 10) / 10 : null;
-  const diagInch = diag ? Math.round(diag * 39.3701) : null;
-  return {
-    id: d.id,
-    n: d.n,
-    ci: d.ci,
-    co: d.co,
-    reg: d.reg,
-    cat,
-    ar,
-    dp,
-    fp,
-    w: w ? Number(w) : null,
-    h: h ? Number(h) : null,
-    effectiveW,
-    effectiveH,
-    isDome,
-    area,
-    diag,
-    diagInch,
-    hallSeats: d.hallSeats || null,
-    hasDims: !!(w && (h || isDome))
-  };
-}
-
-function getBenchmarkScreens(){
-  return [
-    { id: '316ed5e2c1', label: t('Leonberg (38.8 m · largest)','Leonberg (38,8 m · Größte)') },
-    { id: 'd8f36d31ad', label: 'Karlsruhe (22,3 m · 1.43 GT)' },
-    { id: 'ded1d3424d', label: 'Sinsheim (27,0 m · 1.43)' },
-    { id: 'a867f14953', label: 'BFI London (26,0 m · 15/70)' },
-    { id: '02ab194167', label: 'Melbourne (32,0 m · 1.43)' },
-    { id: '6b6a09665e', label: 'Pooler (30,8 m · USA)' }
-  ];
-}
-
-function populateCompareSelects(){
-  const selA = document.getElementById('cmpSelectA');
-  const selB = document.getElementById('cmpSelectB');
-  if(!selA || !selB) return;
-
-  const list = [];
-  for(const k in dataById){
-    const d = dataById[k];
-    const s = getScreenInfo(d);
-    if(s && s.hasDims) list.push(s);
-  }
-
-  const de = list.filter(s => s.co === 'Deutschland').sort((a,b)=>(b.area||0)-(a.area||0));
-  const worldTop = list.filter(s => s.co !== 'Deutschland').sort((a,b)=>(b.area||0)-(a.area||0)).slice(0, 50);
-  const worldRest = list.filter(s => s.co !== 'Deutschland' && !worldTop.some(w=>w.id===s.id))
-                        .sort((a,b)=>a.n.localeCompare(b.n));
-
-  const buildGroup = (label, arr) => {
-    if(!arr.length) return '';
-    const opts = arr.map(s => {
-      const dimStr = s.isDome ? `Ø ${s.w} m` : `${s.w} × ${s.h} m`;
-      const arStr = s.ar ? ` · ${s.ar}` : '';
-      const areaStr = s.area ? ` · ${s.area} m²` : '';
-      return `<option value="${s.id}">${esc(s.ci)}: ${esc(s.n)} (${dimStr}${arStr}${areaStr})</option>`;
-    }).join('');
-    return `<optgroup label="${esc(label)}">${opts}</optgroup>`;
-  };
-
-  const html = buildGroup(t('Germany','Deutschland'), de) +
-               buildGroup(t('Worldwide (Top 50)','Weltweit (Top 50)'), worldTop) +
-               buildGroup(t('Worldwide (Other)','Weltweit (Weitere)'), worldRest);
-
-  selA.innerHTML = html;
-  selB.innerHTML = html;
-  if(cmpCinemaA) selA.value = cmpCinemaA;
-  if(cmpCinemaB) selB.value = cmpCinemaB;
-}
-
-function renderComparePresets(){
-  const wrap = document.getElementById('cmpPresetChips');
-  if(!wrap) return;
-  const benchmarks = getBenchmarkScreens();
-  wrap.innerHTML = benchmarks.map(b => {
-    return `<button type="button" class="cmp-preset-btn" onclick="setCompareSlotB('${b.id}')">${esc(b.label)}</button>`;
-  }).join('');
-}
-
-function renderCompareSvg(sA, sB, mode){
-  if(!sA || !sB) return '';
-  const W = 760, H = 280;
-  const padL = 36, padR = 36, padT = 24, padB = 44;
-  const ground = H - padB;
-  const availW = W - padL - padR;
-  const availH = ground - padT;
-  const human = 1.8;
-
-  const colA = cv('--cmp-a');
-  const colB = cv('--cmp-b');
-
-  const effWA = sA.effectiveW || 1;
-  const effHA = sA.effectiveH || 1;
-  const effWB = sB.effectiveW || 1;
-  const effHB = sB.effectiveH || 1;
-
-  if(mode === 'side'){
-    const gapMeters = 4.0;
-    const totalW = effWA + effWB + gapMeters;
-    const maxH = Math.max(effHA, effHB, human);
-    const sc = Math.min(availW / (totalW * 1.05), availH / maxH);
-
-    const swA = effWA * sc, shA = effHA * sc;
-    const swB = effWB * sc, shB = effHB * sc;
-    const gapPx = gapMeters * sc;
-    const totalPx = swA + swB + gapPx;
-
-    const startX = (W - totalPx) / 2;
-    const sxA = startX, syA = ground - shA;
-    const sxB = sxA + swA + gapPx, syB = ground - shB;
-
-    const hh = human * sc;
-    const hw = Math.max(hh * 0.22, 2.8);
-    const hx = sxA + swA + (gapPx / 2);
-
-    let shapeA = '';
-    if(sA.isDome){
-      const rA = swA / 2, cxA = sxA + rA;
-      shapeA = `<path d="M ${cxA - rA} ${ground} A ${rA} ${rA} 0 0 1 ${cxA + rA} ${ground} Z" fill="${colA}" fill-opacity=".18" stroke="${colA}" stroke-width="2"/>`;
-    } else {
-      shapeA = `<rect x="${sxA}" y="${syA}" width="${swA}" height="${shA}" fill="${colA}" fill-opacity=".18" stroke="${colA}" stroke-width="2"/>`;
-    }
-
-    let shapeB = '';
-    if(sB.isDome){
-      const rB = swB / 2, cxB = sxB + rB;
-      shapeB = `<path d="M ${cxB - rB} ${ground} A ${rB} ${rB} 0 0 1 ${cxB + rB} ${ground} Z" fill="${colB}" fill-opacity=".18" stroke="${colB}" stroke-width="2" stroke-dasharray="6 4"/>`;
-    } else {
-      shapeB = `<rect x="${sxB}" y="${syB}" width="${swB}" height="${shB}" fill="${colB}" fill-opacity=".18" stroke="${colB}" stroke-width="2" stroke-dasharray="6 4"/>`;
-    }
-
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">
-      <line x1="${padL}" y1="${ground}" x2="${W - padR}" y2="${ground}" stroke="${cv('--line2')}" stroke-width="1.5"/>
-      ${shapeA}
-      ${shapeB}
-      ${humanPath(hx, ground, hh, hw)}
-      <text x="${hx}" y="${ground + 15}" text-anchor="middle" font-family="${cv('--mono')}" font-size="9.5" fill="${cv('--ink2')}">1,80 m</text>
-      <text x="${sxA + swA / 2}" y="${ground + 16}" text-anchor="middle" font-family="${cv('--mono')}" font-size="11" font-weight="600" fill="${colA}">${sA.w ? fmtNum(sA.w) + ' m' : ''}</text>
-      ${!sA.isDome && sA.h ? `<text x="${sxA - 6}" y="${syA + shA / 2}" text-anchor="end" dominant-baseline="middle" font-family="${cv('--mono')}" font-size="11" font-weight="600" fill="${colA}" transform="rotate(-90 ${sxA - 6} ${syA + shA / 2})">${fmtNum(sA.h)} m</text>` : ''}
-      <text x="${sxB + swB / 2}" y="${ground + 16}" text-anchor="middle" font-family="${cv('--mono')}" font-size="11" font-weight="600" fill="${colB}">${sB.w ? fmtNum(sB.w) + ' m' : ''}</text>
-      ${!sB.isDome && sB.h ? `<text x="${sxB + swB + 6}" y="${syB + shB / 2}" text-anchor="start" dominant-baseline="middle" font-family="${cv('--mono')}" font-size="11" font-weight="600" fill="${colB}" transform="rotate(90 ${sxB + swB + 6} ${syB + shB / 2})">${fmtNum(sB.h)} m</text>` : ''}
-    </svg>`;
-  }
-
-  // OVERLAY MODE
-  const maxW = Math.max(effWA, effWB);
-  const maxH = Math.max(effHA, effHB, human);
-  const sc = Math.min(availW / (maxW * 1.15), availH / maxH);
-
-  const swA = effWA * sc, shA = effHA * sc;
-  const swB = effWB * sc, shB = effHB * sc;
-
-  const cx = W / 2;
-  const sxA = cx - swA / 2, syA = ground - shA;
-  const sxB = cx - swB / 2, syB = ground - shB;
-
-  const hh = human * sc;
-  const hw = Math.max(hh * 0.22, 2.8);
-  const rightmost = cx + Math.max(swA, swB) / 2;
-  let hx = rightmost + 20;
-  if(hx > W - padR - 8){
-    const leftmost = cx - Math.max(swA, swB) / 2;
-    hx = Math.max(leftmost - 20, padL + 10);
-  }
-
-  let shapeA = '';
-  if(sA.isDome){
-    const rA = swA / 2;
-    shapeA = `<path d="M ${cx - rA} ${ground} A ${rA} ${rA} 0 0 1 ${cx + rA} ${ground} Z" fill="${colA}" fill-opacity=".18" stroke="${colA}" stroke-width="2.5"/>`;
-  } else {
-    shapeA = `<rect x="${sxA}" y="${syA}" width="${swA}" height="${shA}" fill="${colA}" fill-opacity=".18" stroke="${colA}" stroke-width="2.5"/>`;
-  }
-
-  let shapeB = '';
-  if(sB.isDome){
-    const rB = swB / 2;
-    shapeB = `<path d="M ${cx - rB} ${ground} A ${rB} ${rB} 0 0 1 ${cx + rB} ${ground} Z" fill="${colB}" fill-opacity=".18" stroke="${colB}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-  } else {
-    shapeB = `<rect x="${sxB}" y="${syB}" width="${swB}" height="${shB}" fill="${colB}" fill-opacity=".18" stroke="${colB}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-  }
-
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block">
-    <line x1="${padL}" y1="${ground}" x2="${W - padR}" y2="${ground}" stroke="${cv('--line2')}" stroke-width="1.5"/>
-    ${shapeA}
-    ${shapeB}
-    ${humanPath(hx, ground, hh, hw)}
-    <text x="${hx}" y="${ground + 15}" text-anchor="middle" font-family="${cv('--mono')}" font-size="9.5" fill="${cv('--ink2')}">1,80 m</text>
-    <text x="${cx}" y="${ground + 16}" text-anchor="middle" font-family="${cv('--mono')}" font-size="11" font-weight="600" fill="${colA}">A: ${sA.w ? fmtNum(sA.w) + ' m' : ''}${sA.h ? ' × ' + fmtNum(sA.h) + ' m' : ''}</text>
-    <text x="${cx}" y="${ground + 32}" text-anchor="middle" font-family="${cv('--mono')}" font-size="11" font-weight="600" fill="${colB}">B: ${sB.w ? fmtNum(sB.w) + ' m' : ''}${sB.h ? ' × ' + fmtNum(sB.h) + ' m' : ''}</text>
-  </svg>`;
-}
-
-function renderCompareSpecs(sA, sB){
-  if(!sA || !sB) return '';
-  const areaA = sA.area, areaB = sB.area;
-  let diffAreaStr = '—';
-  let diffAreaClass = 'diff-neutral';
-  if(areaA && areaB){
-    const dVal = areaA - areaB;
-    const pct = Math.round((dVal / areaB) * 100);
-    const sign = dVal > 0 ? '+' : '';
-    diffAreaStr = `${sign}${pct}% (${sign}${fmtNum(dVal)} m²)`;
-    diffAreaClass = dVal > 0 ? 'diff-pos' : (dVal < 0 ? 'diff-neg' : 'diff-neutral');
-  }
-
-  const diffW = (sA.w && sB.w) ? ((sA.w - sB.w > 0 ? '+' : '') + fmtNum(sA.w - sB.w) + ' m') : '—';
-  const diffH = (sA.h && sB.h) ? ((sA.h - sB.h > 0 ? '+' : '') + fmtNum(sA.h - sB.h) + ' m') : '—';
-  const diffDiag = (sA.diag && sB.diag) ? ((sA.diag - sB.diag > 0 ? '+' : '') + fmtNum(sA.diag - sB.diag) + ' m') : '—';
-
-  const catLabA = FORMATS[sA.cat] ? FORMATS[sA.cat].label : sA.cat;
-  const catLabB = FORMATS[sB.cat] ? FORMATS[sB.cat].label : sB.cat;
-  const techA = [catLabA, sA.dp, sA.fp].filter(Boolean).join(' · ');
-  const techB = [catLabB, sB.dp, sB.fp].filter(Boolean).join(' · ');
-
-  return `
-    <table class="cmp-table">
-      <thead>
-        <tr>
-          <th>${t('Metric','Metrik')}</th>
-          <th style="color:var(--cmp-a)"><span class="cmp-swatch a"></span><a href="javascript:void(0)" onclick="closeCompare(); openDetail('${sA.id}')" style="color:inherit;text-decoration:underline">${esc(sA.n)}</a></th>
-          <th style="color:var(--cmp-b)"><span class="cmp-swatch b"></span><a href="javascript:void(0)" onclick="closeCompare(); openDetail('${sB.id}')" style="color:inherit;text-decoration:underline">${esc(sB.n)}</a></th>
-          <th style="text-align:right">${t('Delta (A vs B)','Differenz (A zu B)')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th>${t('Screen Area','Leinwandfläche')}</th>
-          <td class="col-a"><strong>${areaA ? fmtNum(areaA) + ' m²' : '—'}</strong></td>
-          <td class="col-b"><strong>${areaB ? fmtNum(areaB) + ' m²' : '—'}</strong></td>
-          <td class="col-diff ${diffAreaClass}">${diffAreaStr}</td>
-        </tr>
-        <tr>
-          <th>${t('Width × Height','Breite × Höhe')}</th>
-          <td class="col-a">${sA.w ? fmtNum(sA.w) + ' × ' + (sA.h ? fmtNum(sA.h) : '—') + ' m' : '—'}</td>
-          <td class="col-b">${sB.w ? fmtNum(sB.w) + ' × ' + (sB.h ? fmtNum(sB.h) : '—') + ' m' : '—'}</td>
-          <td class="col-diff">${diffW} / ${diffH}</td>
-        </tr>
-        <tr>
-          <th>${t('Diagonal','Diagonale')}</th>
-          <td class="col-a">${sA.diag ? fmtNum(sA.diag) + ' m' + (sA.diagInch ? ' (~' + sA.diagInch + '″)' : '') : '—'}</td>
-          <td class="col-b">${sB.diag ? fmtNum(sB.diag) + ' m' + (sB.diagInch ? ' (~' + sB.diagInch + '″)' : '') : '—'}</td>
-          <td class="col-diff">${diffDiag}</td>
-        </tr>
-        <tr>
-          <th>${t('Aspect Ratio','Seitenverhältnis')}</th>
-          <td class="col-a">${esc(sA.ar || '—')}</td>
-          <td class="col-b">${esc(sB.ar || '—')}</td>
-          <td class="col-diff">${(sA.ar && sB.ar && sA.ar !== sB.ar) ? esc(sA.ar + ' vs ' + sB.ar) : '—'}</td>
-        </tr>
-        <tr>
-          <th>${t('Technology','Technologie')}</th>
-          <td class="col-a">${esc(techA)}</td>
-          <td class="col-b">${esc(techB)}</td>
-          <td class="col-diff">—</td>
-        </tr>
-        <tr>
-          <th>${t('Location','Standort')}</th>
-          <td class="col-a">${esc(sA.ci)}, ${esc(trCo(sA.co))}</td>
-          <td class="col-b">${esc(sB.ci)}, ${esc(trCo(sB.co))}</td>
-          <td class="col-diff">—</td>
-        </tr>
-        ${(sA.hallSeats || sB.hallSeats) ? `
-        <tr>
-          <th>${t('Seats','Sitzplätze')}</th>
-          <td class="col-a">${sA.hallSeats ? sA.hallSeats + ' ' + t('seats','Plätze') : '—'}</td>
-          <td class="col-b">${sB.hallSeats ? sB.hallSeats + ' ' + t('seats','Plätze') : '—'}</td>
-          <td class="col-diff">${(sA.hallSeats && sB.hallSeats) ? ((sA.hallSeats - sB.hallSeats > 0 ? '+' : '') + (sA.hallSeats - sB.hallSeats)) : '—'}</td>
-        </tr>` : ''}
-      </tbody>
-    </table>
-  `;
-}
-
-function updateCompareGraphic(){
-  const sA = getScreenInfo(cmpCinemaA);
-  const sB = getScreenInfo(cmpCinemaB);
-  const wrap = document.getElementById('cmpSvg');
-  if(wrap && sA && sB){
-    wrap.innerHTML = renderCompareSvg(sA, sB, cmpViewMode);
-  }
-}
-
-function updateCompare(){
-  const sA = getScreenInfo(cmpCinemaA);
-  const sB = getScreenInfo(cmpCinemaB);
-  if(!sA || !sB) return;
-
-  const legA = document.getElementById('cmpLegA');
-  const legB = document.getElementById('cmpLegB');
-  if(legA) legA.textContent = `${sA.n} (${sA.w}×${sA.h||'—'} m)`;
-  if(legB) legB.textContent = `${sB.n} (${sB.w}×${sB.h||'—'} m)`;
-
-  updateCompareGraphic();
-
-  const specsWrap = document.getElementById('cmpSpecsWrap');
-  if(specsWrap) specsWrap.innerHTML = renderCompareSpecs(sA, sB);
-
-  updateCompareUrl(cmpCinemaA, cmpCinemaB);
-}
-
-function setCompareSlotB(id){
-  cmpCinemaB = id;
-  const selB = document.getElementById('cmpSelectB');
-  if(selB) selB.value = id;
-  updateCompare();
-}
-
-function openCompare(idA, idB){
-  const defaultA = '316ed5e2c1'; // Leonberg
-  const defaultB = 'd8f36d31ad'; // Karlsruhe
-
-  if(!idA && !idB){
-    cmpCinemaA = defaultA;
-    cmpCinemaB = defaultB;
-  } else if(idA && !idB){
-    cmpCinemaA = idA;
-    cmpCinemaB = (idA === defaultA) ? defaultB : defaultA;
-  } else {
-    cmpCinemaA = idA || defaultA;
-    cmpCinemaB = idB || defaultB;
-  }
-
-  populateCompareSelects();
-  renderComparePresets();
-
-  const selA = document.getElementById('cmpSelectA');
-  const selB = document.getElementById('cmpSelectB');
-  if(selA) selA.value = cmpCinemaA;
-  if(selB) selB.value = cmpCinemaB;
-
-  const m = document.getElementById('compareModal');
-  if(m) m.style.display = 'flex';
-
-  updateCompare();
-}
-
-function closeCompare(){
-  const m = document.getElementById('compareModal');
-  if(m) m.style.display = 'none';
-  updateCompareUrl(null, null);
-}
-
-function updateCompareUrl(idA, idB){
-  try{
-    const url = new URL(window.location);
-    if(idA && idB){
-      url.searchParams.set('compare', `${idA},${idB}`);
-    } else {
-      url.searchParams.delete('compare');
-    }
-    history.replaceState(null, '', url);
-  }catch(e){}
-}
-
-function checkCompareUrlParam(){
-  try{
-    const urlParams = new URLSearchParams(window.location.search);
-    const p = urlParams.get('compare');
-    if(p){
-      const parts = p.split(',');
-      if(parts[0]) openCompare(parts[0], parts[1] || null);
-    }
-  }catch(e){}
-}
-
-// Compare Event listeners
-document.getElementById('compareBtn').onclick = () => openCompare();
-document.getElementById('cmpClose').onclick = closeCompare;
-document.getElementById('cmpCloseBtn').onclick = closeCompare;
-document.getElementById('cmpBackdrop').onclick = closeCompare;
-document.getElementById('cmpSwapBtn').onclick = () => {
-  const tmp = cmpCinemaA;
-  cmpCinemaA = cmpCinemaB;
-  cmpCinemaB = tmp;
-  const selA = document.getElementById('cmpSelectA');
-  const selB = document.getElementById('cmpSelectB');
-  if(selA) selA.value = cmpCinemaA;
-  if(selB) selB.value = cmpCinemaB;
-  updateCompare();
-};
-document.getElementById('cmpSelectA').onchange = e => {
-  cmpCinemaA = e.target.value;
-  updateCompare();
-};
-document.getElementById('cmpSelectB').onchange = e => {
-  cmpCinemaB = e.target.value;
-  updateCompare();
-};
-document.getElementById('cmpBtnOverlay').onclick = () => {
-  cmpViewMode = 'overlay';
-  document.getElementById('cmpBtnOverlay').classList.add('on');
-  document.getElementById('cmpBtnSide').classList.remove('on');
-  updateCompareGraphic();
-};
-document.getElementById('cmpBtnSide').onclick = () => {
-  cmpViewMode = 'side';
-  document.getElementById('cmpBtnSide').classList.add('on');
-  document.getElementById('cmpBtnOverlay').classList.remove('on');
-  updateCompareGraphic();
-};
-document.getElementById('cmpShareBtn').onclick = () => {
-  try{
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      const st = document.getElementById('cmpShareStatus');
-      if(st){
-        st.textContent = t('Link copied!','Link kopiert!');
-        setTimeout(() => { st.textContent = ''; }, 2600);
-      }
-    });
-  }catch(e){}
-};
-window.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){
-    const m = document.getElementById('compareModal');
-    if(m && m.style.display !== 'none') closeCompare();
-  }
-});
-
-/* ---- Boot ---- */
-(async function boot(){
-  await loadSharedCorrections();
-  initMap();
-  setScope('cinema');
-  openDB().then(async()=>{photoCounts=await countAll();render();if(map)drawMarkers(lastBase);}).catch(()=>{});
-  checkCompareUrlParam();
-})();
-
-/* =====================================================================
-   Mobile-first shell: full-screen map + draggable list sheet + filter
-   sheet. The real controls are *relocated* into these shells (nodes are
-   moved, not cloned) so every existing handler keeps working. Nothing
-   here runs on desktop; on resize the nodes are returned to their homes.
-   ===================================================================== */
-(function mobileShell(){
-  const mq=matchMedia('(max-width:820px)');
-  const home=new Map();
-  const stash=n=>{ if(n && !home.has(n)) home.set(n,{p:n.parentNode,s:n.nextSibling}); };
-  const moveTo=(c,n)=>{ if(c&&n){ stash(n); c.appendChild(n); } };
-  const $=s=>document.querySelector(s), byId=id=>document.getElementById(id);
-
-  let built=false, active=false, els={};
-  function build(){
-    if(built) return; built=true;
-    const mk=(id,html)=>{ const d=document.createElement('div'); d.id=id; if(html)d.innerHTML=html; return d; };
-    const chrome=mk('mchrome',
-      `<div id="mtop"><label id="msearch"></label>`+
-      `<button id="mfilterbtn" type="button"><span>${t('Filter','Filter')}</span><span class="fdot"></span></button></div>`+
-      `<div id="mmode"></div>`);
-    const sheet=mk('msheet',`<div id="mhandle"><div class="grip"></div></div><div id="msheetbody"></div>`);
-    const filter=mk('mfilter',
-      `<div id="mfilterhead"><span class="brand">Cinema&middot;Atlas</span>`+
-      `<button id="mfilterdone" type="button">${t('Done','Fertig')}</button></div><div id="mfilterbody"></div>`);
-    document.body.append(chrome,sheet,filter);
-    els={chrome,sheet,filter,
-      msearch:chrome.querySelector('#msearch'), mmode:chrome.querySelector('#mmode'),
-      fbtn:chrome.querySelector('#mfilterbtn'), body:sheet.querySelector('#msheetbody'),
-      handle:sheet.querySelector('#mhandle'), fbody:filter.querySelector('#mfilterbody'),
-      fdone:filter.querySelector('#mfilterdone')};
-    els.fbtn.onclick=()=>{ filter.classList.add('open'); };
-    els.fdone.onclick=()=>{ filter.classList.remove('open'); updateFilterBtn(); };
-    filter.addEventListener('click',updateFilterBtn);
-    filter.addEventListener('change',updateFilterBtn);
-    initDrag(sheet, els.handle);
-  }
-
-  function sec(title){
-    const s=document.createElement('div'); s.className='msec';
-    const l=document.createElement('div'); l.className='mlabel'; l.textContent=title;
-    s.appendChild(l); return s;
-  }
-  function updateFilterBtn(){
-    if(!active||!els.fbtn) return;
-    const off=document.querySelectorAll('#facets .facet.off').length>0;
-    const changed = byId('region').value || byId('country').value ||
-      byId('film70').checked || byId('commercial').checked || off;
-    els.fbtn.classList.toggle('on', !!changed);
-  }
-
-  function enter(){
-    build(); active=true; document.body.classList.add('mobileui');
-    // top bar
-    moveTo(els.msearch, byId('q'));
-    moveTo(els.mmode, $('.modesw'));
-    // list sheet
-    moveTo(els.body, byId('listpane'));
-    // filter sheet content
-    const fb=els.fbody; fb.innerHTML='';
-    const sRegion=sec(t('Region & country','Region & Land'));
-    moveTo(sRegion, byId('region').closest('.ctl'));
-    moveTo(sRegion, byId('country').closest('.ctl'));
-    moveTo(sRegion, byId('sort').closest('.ctl'));
-    const sFormats=sec(t('Formats','Formate'));
-    moveTo(sFormats, byId('facets'));
-    const txt=document.createElement('div'); txt.id='mtxtrow';
-    moveTo(txt, byId('allOn')); moveTo(txt, byId('allOff')); moveTo(txt, byId('detailWrap'));
-    sFormats.appendChild(txt);
-    const sOpts=sec(t('Options','Optionen'));
-    moveTo(sOpts, byId('film70').closest('label'));
-    moveTo(sOpts, byId('commercial').closest('label'));
-    moveTo(sOpts, byId('coupled').closest('label'));
-    const sMore=sec(t('More','Mehr'));
-    const acts=document.createElement('div'); acts.id='mactions';
-    moveTo(acts, $('header a[href="anleitung.html"]'));
-    moveTo(acts, byId('compareBtn'));
-    moveTo(acts, byId('reportBtn')); moveTo(acts, byId('exportBtn')); moveTo(acts, byId('themeBtn'));
-    moveTo(acts, byId('langBtn'));
-    sMore.appendChild(acts);
-    fb.append(sRegion,sFormats,sOpts,sMore);
-
-    setSheet(Math.round(innerHeight*0.46));
-    updateFilterBtn();
-    kickMap();
-  }
-  function exit(){
-    active=false; document.body.classList.remove('mobileui');
-    if(els.filter) els.filter.classList.remove('open');
-    // return every relocated node to its original position
-    home.forEach(({p,s},n)=>{ if(p){ p.insertBefore(n, (s&&s.parentNode===p)?s:null); } });
-    home.clear();
-    kickMap();
-  }
-
-  /* draggable bottom sheet: snap between peek / half / full */
-  function setSheet(px){
-    const H=innerHeight, min=Math.round(H*0.14), max=Math.round(H*0.92);
-    const h=Math.max(min,Math.min(max,px));
-    els.sheet.style.setProperty('--sheet-h', h+'px');
-    return h;
-  }
-  function snap(px){
-    const H=innerHeight, pts=[0.16,0.5,0.9].map(f=>f*H);
-    const t=pts.reduce((a,b)=>Math.abs(b-px)<Math.abs(a-px)?b:a);
-    setSheet(Math.round(t));
-  }
-  function initDrag(sheet,handle){
-    let dragging=false, startY=0, startH=0;
-    handle.addEventListener('pointerdown',e=>{
-      dragging=true; startY=e.clientY; startH=sheet.getBoundingClientRect().height;
-      sheet.classList.add('dragging'); handle.setPointerCapture(e.pointerId);
-    });
-    handle.addEventListener('pointermove',e=>{
-      if(!dragging) return; setSheet(startH + (startY-e.clientY));
-    });
-    const end=e=>{
-      if(!dragging) return; dragging=false; sheet.classList.remove('dragging');
-      snap(sheet.getBoundingClientRect().height); setTimeout(kickMap,320);
-    };
-    handle.addEventListener('pointerup',end);
-    handle.addEventListener('pointercancel',end);
-  }
-
-  let kickT=null;
-  function kickMap(){ // Leaflet needs a size refresh after the layout flips
-    clearTimeout(kickT);
-    kickT=setTimeout(()=>{ try{ if(typeof map!=='undefined'&&map) map.invalidateSize(); }catch(e){} }, 260);
-  }
-
-  function sync(){ mq.matches ? (active||enter()) : (active&&exit()); }
-  mq.addEventListener ? mq.addEventListener('change',sync) : mq.addListener(sync);
-  addEventListener('orientationchange',()=>active&&setTimeout(()=>{setSheet(Math.round(innerHeight*0.46));kickMap();},250));
-  // Sprachwechsel: Labels der mobilen Hülle IN PLACE auffrischen (NICHT enter() neu
-  // aufrufen — das würde die verschobenen Buttons via fb.innerHTML='' verlieren)
-  window.__mobileRelabel=function(){
-    if(!built) return;
-    if(els.fdone) els.fdone.textContent=t('Done','Fertig');
-    const fspan=els.fbtn&&els.fbtn.querySelector('span'); if(fspan) fspan.textContent=t('Filter','Filter');
-    const labels=els.fbody?els.fbody.querySelectorAll('.msec > .mlabel'):[];
-    const txt=[t('Region & country','Region & Land'),t('Formats','Formate'),t('Options','Optionen'),t('More','Mehr')];
-    labels.forEach((el,i)=>{ if(txt[i]!=null) el.textContent=txt[i]; });
-  };
-  sync();
-})();
-</script>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" aria-hidden="true">
+    <div class="modal-backdrop" id="reportBackdrop"></div>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2 id="reportTitle">Kino melden</h2>
+        <button class="insp-close" id="reportClose" type="button" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="modal-body" id="reportBody"></div>
+      <div class="modal-foot">
+        <button class="btn" id="reportCancelBtn" type="button">Abbrechen</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" id="reportSendBtn" type="button">Meldung senden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Photo Lightbox -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Fotoansicht">
+    <div class="lb-top">
+      <div style="display:flex;align-items:center;min-width:0">
+        <span class="lb-counter" id="lbCounter"></span>
+        <span class="lb-title" id="lbTitle"></span>
+      </div>
+      <div class="lb-actions">
+        <a class="lb-btn" id="lbOpenLink" href="#" target="_blank" rel="noopener">Original ↗</a>
+        <button class="lb-btn" id="lbClose" type="button" aria-label="Schließen">&times;</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Vorheriges Foto">&lsaquo;</button>
+      <img id="lbImg" src="" alt="">
+      <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Nächstes Foto">&rsaquo;</button>
+    </div>
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+
+  <!-- Command Palette (Cmd/Ctrl + K) -->
+  <div id="palette" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Befehlspalette">
+    <div class="modal-backdrop" id="palBackdrop"></div>
+    <div class="pal-card">
+      <input class="pal-input" id="palInput" type="search" placeholder="Kinos, Städte oder Aktionen suchen…" autocomplete="off">
+      <div class="pal-list" id="palList"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toastWrap" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="cinema-data.js?v=20261231b"></script>
+  <script src="config.js"></script>
+  <script type="module" src="src/app.js"></script>
 </body>
 </html>
