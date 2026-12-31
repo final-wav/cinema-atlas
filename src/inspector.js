@@ -253,7 +253,7 @@ function renderHallsTab(body, d) {
     const a = p.isDome ? (Math.PI * (p.w / 2) ** 2) / 2 : p.w * p.h;
     if (a > largestArea) {
       largestArea = a;
-      largest = { dims: p, label: `${t(state.lang, 'Largest', 'Größter')}: ${h.name}` };
+      largest = { dims: p, label: h.name };
     }
   });
 
@@ -288,7 +288,7 @@ function renderHallsTab(body, d) {
               ${hallCompareDetailSvg(info, largest ? largest.dims : null, largest ? esc(largest.label) : '', state.lang)}
               <div class="screen-stage-cap">
                 <span>${area ? fmtNum(area, state.lang) + ' m²' : ''}${diag ? ' · ' + fmtNum(diag, state.lang) + ' m diag.' : ''}</span>
-                <span>${t(state.lang, 'Figure = 1.80 m · dashed = largest hall', 'Figur = 1,80 m · gestrichelt = größter Saal')}</span>
+                <span>${largest ? `${t(state.lang, 'Figure = 1.80 m · dashed = ', 'Figur = 1,80 m · gestrichelt = ')}${esc(largest.label)}` : t(state.lang, 'Figure = 1.80 m', 'Figur = 1,80 m')}</span>
               </div>
             </div>
           </div>` : ''}
